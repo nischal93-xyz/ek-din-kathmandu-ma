@@ -1,11 +1,31 @@
 # Ek Din Kathmandu Ma — A Day in Kathmandu
 
-A cozy 3D game about one festival day in the old city of Kathmandu, from morning chiya on the rooftop
+![Title screen](docs/screenshots/01-title-screen.jpg)
+
+**▶ Play it in your browser:** _live link coming soon_ (desktop or phone)
+
+A cozy 3D third-person game about one festival day in the old city of Kathmandu, from morning chiya on the rooftop
 to Deusi-Bhailo at night. Dashain and Tihar, kites and diyos, microbuses and momos. No violence, just a
 very full, very happy day.
 
 Everything you see and hear — every brick, kite, person, dog and drumbeat — is made in code. There are
 no downloaded images, models or sounds.
+
+| | |
+|---|---|
+| ![Sunset in the square](docs/screenshots/03-sunset-dabali.jpg) | ![Tihar night from above](docs/screenshots/04-tihar-night-from-above.jpg) |
+| ![Kite fight](docs/screenshots/11-kite-fight.jpg) | ![Bargaining in Asan](docs/screenshots/09-asan-bargaining.jpg) |
+| ![Deusi-Bhailo rhythm game](docs/screenshots/13-deusi-bhailo.jpg) | ![Power cut by candlelight](docs/screenshots/15-power-cut-candles.jpg) |
+
+### Highlights
+- Procedural Newari city: brick houses with carved windows, a pagoda square, a stupa, a stone water spout, a market and the Himalaya, all generated at load time
+- Full day-night cycle with bloom, soft shadows, fog and optional ambient occlusion; thousands of instanced festival lights
+- 7 story missions and 14 mini-games, autosave, English / नेपाली, keyboard + mouse or touch joystick
+- All audio synthesised live with the Web Audio API
+- Performance work for integrated graphics: merged geometry per chunk, instancing, one texture array for the whole city, Low/Medium/High presets
+- Tested end to end with Playwright: automated full-day playthroughs with mid-game reloads, zero console errors
+
+**Tech:** Three.js 0.187 · Vite 8 · plain JavaScript (ES modules) · Web Audio API · Playwright
 
 ---
 
@@ -73,7 +93,7 @@ The `dist` folder is a complete static website. Any of these work:
 
 - **GitHub Pages**: put the contents of `dist` in a repository, then Settings → Pages → deploy from branch.
 - **Netlify Drop**: drag the `dist` folder onto https://app.netlify.com/drop.
-- **Vercel**: import the repository; build command `npm run build`, output folder `dist`.
+- **Vercel**: import the repository; it reads `vercel.json` (build command `npm run build`, output folder `dist`).
 
 ---
 
@@ -92,10 +112,3 @@ npm test           # builds, then runs the Playwright tests in headless Chrome
   (start at mission 5), `?hour=19.5`, `?title=0` (skip the title screen), `?auto=1` (mini-games play themselves — used by the tests).
 - Tests live in `tests/`. They fail on any console warning or error, take screenshots at four times of
   day on desktop and phone sizes, and play the whole story with a page reload in the middle to check saving.
-
----
-
-## Play it online
-
-A playable copy lives at **https://claude.ai/artifact/JRSHdPBU1KtoGPCbgd2Vx9** (private to you until you share it from that page).
-Click once inside the game so it gets the keyboard, then play as normal.
