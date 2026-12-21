@@ -293,7 +293,7 @@ const M7 = {
     { id: 'sleep', hourAfter: 23,
       async run(g, r) {
         await r.scene(async () => {
-          g.state.setHour(22.9);
+          g.state.setHour(22.9); g.hud.letterbox(true);
           g.family.hide(); g.interior.setProps(null);
           r.posePlayer(R(3.45, 1.55, 0.62), Math.PI, 'lie');
           r.shot(R(1.4, 0.6, 1.7), R(3.45, 1.55, 0.6), 55);

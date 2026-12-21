@@ -23,6 +23,14 @@ export class FollowCamera {
   // Cinematic shot: fixed position looking at a point, blends in over `blend` seconds
   setShot(pos, look, blend = 1.0, fov) { this.mode = 'shot'; this.shot = { pos: pos.clone(), look: look.clone(), t: 0, blend, fov }; this._from = this.cam.position.clone(); this._fromLook = this._lastLook ? this._lastLook.clone() : look.clone(); }
   baseFov() { return this.cam.aspect < 0.8 ? 72 : 58; }
+  // cut-scenes are framed for a wide screen; on a tall phone screen widen the view so the
+  // same people stay in frame side to side
+  shotFov(f) {
+    const a = this.cam.aspect;
+    if (a >= 1) return f;
+    const v = 2 * Math.atan(Math.tan((f * Math.PI) / 360) * 0.95 / a) * (180 / Math.PI);
+    return Math.min(90, Math.max(f, v));
+  }
   follow() { this.mode = 'follow'; this.shot = null; this.cam.fov = this.baseFov(); this.cam.updateProjectionMatrix(); }
   update(dt, force = false) {
     const g = this.game, inp = g.input, cam = this.cam;
@@ -35,7 +43,7 @@ export class FollowCamera {
       cam.position.lerpVectors(this._from, s.pos, e);
       this._look.lerpVectors(this._fromLook, s.look, e);
       cam.lookAt(this._look); this._lastLook = this._look.clone();
-      if (s.fov) { cam.fov = lerp(cam.fov, s.fov, e); cam.updateProjectionMatrix(); }
+      if (s.fov) { cam.fov = lerp(cam.fov, this.shotFov(s.fov), e); cam.updateProjectionMatrix(); }
       return;
     }
     if (g.paused && !force) return;

@@ -23,8 +23,9 @@ export class BhaiTikaGame extends MiniGame {
     });
   }
   pos() {
-    const W = innerWidth, H = innerHeight, R = Math.min(W * 0.38, H * 0.3);
-    return TIKA.map((c, i) => { const a = Math.PI + (i / 6) * Math.PI; return { i, x: W / 2 + Math.cos(a) * R, y: H * 0.62 + Math.sin(a) * R * 0.75, r: Math.max(24, R * 0.13) }; });
+    const W = innerWidth, H = innerHeight, R = Math.min(W * 0.34, H * 0.3);
+    // a fan of bowls on the upper half of the plate, ends lifted so they stay on the brass
+    return TIKA.map((c, i) => { const a = Math.PI + 0.14 + (i / 6) * (Math.PI - 0.28); return { i, x: W / 2 + Math.cos(a) * R, y: H * 0.62 + Math.sin(a) * R * 0.75, r: Math.max(24, R * 0.13) }; });
   }
   tap(x, y) { const p = this.pos().find((q) => Math.hypot(q.x - x, q.y - y) < q.r + 8); if (p) this.pick(p.i); }
   pick(i) {
@@ -57,10 +58,10 @@ export class BhaiTikaGame extends MiniGame {
     c.fillStyle = 'rgba(20,10,8,0.3)'; c.fillRect(0, 0, W, H);
     // brass plate
     const ps = this.pos();
-    const R = Math.min(W * 0.38, H * 0.3);
+    const R = Math.min(W * 0.34, H * 0.3);
     const gr = c.createRadialGradient(W / 2, H * 0.62, 10, W / 2, H * 0.62, R * 1.3);
     gr.addColorStop(0, '#f0c860'); gr.addColorStop(1, '#a8741c');
-    c.fillStyle = gr; c.beginPath(); c.ellipse(W / 2, H * 0.62, R * 1.25, R * 0.95, 0, Math.PI, 0); c.lineTo(W / 2 + R * 1.25, H * 0.62 + 20); c.lineTo(W / 2 - R * 1.25, H * 0.62 + 20); c.fill();
+    c.fillStyle = gr; c.beginPath(); c.ellipse(W / 2, H * 0.62, R * 1.25, R * 0.95, 0, Math.PI, 0); c.lineTo(W / 2 + R * 1.25, H * 0.62 + 30); c.lineTo(W / 2 - R * 1.25, H * 0.62 + 30); c.fill();
     const active = this.phase === 'show' && this.showI >= 0 && this.showI < ORDER.length ? ORDER[this.showI] : -1;
     for (const p of ps) {
       const col = TIKA[p.i].c;
