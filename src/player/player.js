@@ -34,6 +34,8 @@ export class Player {
   update(dt) {
     const g = this.game, inp = g.input, c = g.collision;
     const st = this.char.state;
+    // in cutscenes and indoor scenes the mission script places and poses the player
+    if (this.scripted) { this.speed = 0; this.char.yaw = this.yaw; return; }
     let mv = { x: 0, y: 0 };
     if (!this.locked && !g.paused) mv = inp.moveVec;
     const running = inp.running;

@@ -139,6 +139,36 @@ export class Animals {
     this.scareCooldown = 0;
     this.update(0);
   }
+  // Tihar: a marigold garland and red tika for a dog or a cow (index into this.dogs / this.cows)
+  honour(kind, i) {
+    const a = kind === 'dog' ? this.dogs[i] : this.cows[i];
+    if (!a || a.honoured) return;
+    a.honoured = true;
+    const g = new THREE.Group();
+    const flower = new THREE.MeshStandardMaterial({ color: 0xff8a10, roughness: 0.8, emissive: 0x401000, emissiveIntensity: 0.4 });
+    const n = kind === 'dog' ? 12 : 16, R = kind === 'dog' ? 0.12 : 0.24;
+    const fg = new THREE.IcosahedronGeometry(kind === 'dog' ? 0.035 : 0.05, 0);
+    for (let k = 0; k < n; k++) { const m = new THREE.Mesh(fg, flower); const t = (k / n) * Math.PI * 2; m.position.set(Math.cos(t) * R, Math.sin(t) * R * 0.5, Math.sin(t) * R * 0.3); g.add(m); }
+    const tika = new THREE.Mesh(new THREE.SphereGeometry(kind === 'dog' ? 0.02 : 0.035, 6, 4), new THREE.MeshStandardMaterial({ color: 0xd01818 }));
+    g.add(tika);
+    if (kind === 'dog') { g.position.set(a.x + Math.sin(a.yaw) * 0.24 + Math.cos(a.yaw) * 0.12, a.y + 0.16, a.z + Math.cos(a.yaw) * 0.24 - Math.sin(a.yaw) * 0.12); tika.position.set(0.02, 0.08, 0.05); }
+    else { g.position.set(a.x + Math.sin(a.yaw) * 0.85, 0.62, a.z + Math.cos(a.yaw) * 0.85); g.rotation.y = a.yaw; tika.position.set(0, 0.22, 0.25); }
+    // food leaf plate in front
+    const plate = new THREE.Mesh(new THREE.CircleGeometry(kind === 'dog' ? 0.16 : 0.3, 10), new THREE.MeshStandardMaterial({ color: 0x4a8a2a, side: THREE.DoubleSide }));
+    plate.rotation.x = -Math.PI / 2;
+    const fx = Math.sin(a.yaw) * (kind === 'dog' ? 0.6 : 1.6), fz = Math.cos(a.yaw) * (kind === 'dog' ? 0.6 : 1.6);
+    plate.position.set(a.x + fx, (a.y || 0) + 0.02, a.z + fz);
+    this.game.scene.add(g, plate);
+  }
+  // Kag Tihar: call a crow down to eat at a spot
+  callCrow(x, z) {
+    const b = this.birds.find((q) => q.kind === 'crow' && q.state === 'perch');
+    if (!b) return null;
+    b.home = new THREE.Vector3(x, 0, z);
+    b.kind = 'crowDown';
+    b.state = 'flyDown'; b.t = 0; b.vel.set(0, 0, 0);
+    return b;
+  }
   // pigeons scatter; called automatically when the player runs close, or by missions
   scatter(from, radius = 7) {
     let n = 0;
@@ -206,7 +236,7 @@ export class Animals {
         flap = 0.7;
         if (d < 0.25) { b.state = 'ground'; b.t = 0; b.pos.copy(b.home); }
       }
-      const s = b.kind === 'crow' ? 1.35 : 1;
+      const s = b.kind === 'pigeon' ? 1 : 1.35;
       E.set(b.pitch || 0, b.yaw, 0); Q.setFromEuler(E); S.set(s, s, s);
       this.birdMesh.setMatrixAt(i, M.compose(b.pos, Q, S));
       const wa = flap ? Math.sin(t * 22 + b.ph) * 0.9 * flap : -0.1;

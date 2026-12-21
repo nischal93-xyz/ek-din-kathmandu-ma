@@ -21,7 +21,9 @@ export function guard(page) {
 }
 
 export async function boot(page, query = '') {
-  await page.goto('/?test=1' + (query ? '&' + query : ''));
+  // by default the story does not start, so tests can walk freely; mission tests pass missions=1
+  if (!/missions=/.test(query)) query = (query ? query + '&' : '') + 'missions=0';
+  await page.goto('/?test=1&' + query);
   await page.waitForFunction(() => window.__game && window.__game.ready, null, { timeout: 180_000 });
 }
 

@@ -595,12 +595,14 @@ export function buildTextures(size = 512, renderer) {
 // Small standalone canvas textures used by characters and UI.
 export function makeDhakaTexture() {
   const S = 128, cv = canvas(S), c = cv.getContext('2d', { willReadFrequently: true });
-  c.fillStyle = '#f3ead8'; c.fillRect(0, 0, S, S);
-  const cols = ['#b5172b', '#1b2f6b', '#0f6b3c', '#d98a1c', '#111111'];
-  for (let y = 0; y < S; y += 8) for (let x = 0; x < S; x += 8) {
-    const k = ((x / 8) * 3 + (y / 8) * 5) % 7;
-    c.fillStyle = cols[k % cols.length];
-    if (k < 5) { c.beginPath(); c.moveTo(x + 4, y); c.lineTo(x + 8, y + 4); c.lineTo(x + 4, y + 8); c.lineTo(x, y + 4); c.fill(); }
+  // dhaka cloth: bold diamonds in red, navy, green, saffron and black on cream
+  c.fillStyle = '#e8dcc4'; c.fillRect(0, 0, S, S);
+  const cols = ['#b5172b', '#1b2f6b', '#0f6b3c', '#d98a1c', '#111111', '#b5172b'];
+  for (let y = 0; y < S; y += 16) for (let x = 0; x < S; x += 16) {
+    const k = ((x / 16) * 3 + (y / 16) * 5) % 6;
+    c.fillStyle = cols[k];
+    c.beginPath(); c.moveTo(x + 8, y); c.lineTo(x + 16, y + 8); c.lineTo(x + 8, y + 16); c.lineTo(x, y + 8); c.fill();
+    c.fillStyle = cols[(k + 2) % 6]; c.beginPath(); c.moveTo(x + 8, y + 4); c.lineTo(x + 12, y + 8); c.lineTo(x + 8, y + 12); c.lineTo(x + 4, y + 8); c.fill();
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;

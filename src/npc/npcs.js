@@ -92,15 +92,22 @@ export class People {
     // shopkeepers in open shops close to the square and in Asan
     const shops = (g.anchors?.shops || []).filter((s) => s.open && (inRect([-14, -76, 14, -50], s.x, s.z) || inRect([-26, -20, 26, 20], s.x, s.z) || inRect([-5, -56, 5, -16], s.x, s.z)));
     shops.sort((a, b) => a.x * 0.37 + a.z - (b.x * 0.37 + b.z));
-    const want = Math.min(shops.length, g.quality.npcCount > 40 ? 14 : 8);
-    for (let i = 0; i < want; i++) {
-      const s = shops[Math.floor((i / want) * shops.length)];
+    // the three Asan shops used by the bargaining mission always get a keeper
+    const asanShops = shops.filter((s) => inRect([-12, -74, 12, -54], s.x, s.z) && s.w > 1.6);
+    const market = [asanShops[0], asanShops[Math.floor(asanShops.length / 2)], asanShops[asanShops.length - 1]].filter((s, i, a) => s && a.indexOf(s) === i);
+    const others = shops.filter((s) => !market.includes(s));
+    const want = Math.min(others.length, g.quality.npcCount > 40 ? 11 : 5);
+    const chosen = market.concat(Array.from({ length: want }, (_, i) => others[Math.floor((i / want) * others.length)]));
+    this.market = [];
+    for (let i = 0; i < chosen.length; i++) {
+      const s = chosen[i];
       const fx = Math.sin(s.ry), fz = Math.cos(s.ry);
       const c = this.person(rng.pick(['daura', 'jacketM', 'kurtaW', 'saree', 'kurtaM']), { props: [] });
       const act = rng.pick(['squat', 'chair', 'sell']);
       const inset = act === 'sell' ? -0.55 : -0.75;
       this.place(c, s.x + fx * inset, s.z + fz * inset, s.ry, act, act === 'chair' ? 0.5 : 0);
       c.role = 'shopkeeper'; s.keeper = c;
+      if (i < market.length) { c.state.action = 'sell'; c.pos.y = 0; this.market.push({ shop: s, keeper: c, x: s.x + fx * 1.4, z: s.z + fz * 1.4, yaw: s.ry }); }
     }
     // elders chatting on the platform (dabali)
     const D = POI.dabali;

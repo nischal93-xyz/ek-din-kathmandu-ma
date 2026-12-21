@@ -150,6 +150,12 @@ export class Traffic {
     if (L.reverse) { dx = -dx; dz = -dz; }
     return { x, z, yaw: Math.atan2(dx, dz) };
   }
+  // lane position closest to a point
+  laneS(lane, x, z) {
+    let best = 0, bd = 1e9;
+    for (let s = 0; s < this.lanes[lane].len; s += 0.5) { const p = this.sample(lane, s); const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = s; } }
+    return best;
+  }
   update(dt) {
     const g = this.game, P = g.player.pos, night = g.uniforms.uNight.value;
     // order per lane for car-following
@@ -166,9 +172,15 @@ export class Traffic {
         const dx = P.x - v.pos.x, dz = P.z - v.pos.z;
         const along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
         let blocked = false;
-        if (P.y < 1.2 && along > 0 && along < KINDS[v.kind].len / 2 + 7 && side < KINDS[v.kind].half + 0.9) { want = Math.min(want, Math.max(0, (along - KINDS[v.kind].len / 2 - 2) * 1.2)); blocked = true; }
+        if (!g.player.riding && P.y < 1.2 && along > 0 && along < KINDS[v.kind].len / 2 + 7 && side < KINDS[v.kind].half + 0.9) { want = Math.min(want, Math.max(0, (along - KINDS[v.kind].len / 2 - 2) * 1.2)); blocked = true; }
         // microbuses pause at the bus stop
-        if (v.kind === 'microbus' && ln === 1) {
+        // a scripted stop (the mission bus): brake smoothly to the given lane position
+        if (v.stopAt !== undefined) {
+          const d = ((v.stopAt - v.s) + L) % L;
+          if (d < 40) want = Math.min(want, Math.max(0, d * 0.7 - 0.05));
+          if (d < 0.4 || d > L - 2) { want = 0; v.v = Math.min(v.v, 0.5); if (d < 0.15 || d > L - 2) v.v = 0; }
+        }
+        if (v.kind === 'microbus' && ln === 1 && !v.claimed) {
           const dStop = Math.abs(v.pos.x - 31) + Math.abs(v.pos.z - 44.7);
           if (dStop < 9 && v.stopT <= 0 && !v.stopped) { want = Math.min(want, Math.max(0, (Math.abs(v.pos.x - 31)) * 0.8)); if (Math.abs(v.pos.x - 31) < 0.6) { v.stopT = 4; v.stopped = true; } }
           if (dStop > 12) v.stopped = false;
@@ -194,7 +206,7 @@ export class Traffic {
       const dx = P.x - v.pos.x, dz = P.z - v.pos.z;
       const a = dx * fx + dz * fz, b = dx * fz - dz * fx;
       const ha = k.len / 2 + 0.3, hb = k.half + 0.3;
-      if (Math.abs(a) < ha && Math.abs(b) < hb && P.y < 2) {
+      if (!g.player.riding && Math.abs(a) < ha && Math.abs(b) < hb && P.y < 2) {
         const pa = ha - Math.abs(a), pb = hb - Math.abs(b);
         if (pa < pb) { const s = Math.sign(a) * pa; P.x += fx * s; P.z += fz * s; } else { const s = Math.sign(b) * pb; P.x += fz * s; P.z -= fx * s; }
       }

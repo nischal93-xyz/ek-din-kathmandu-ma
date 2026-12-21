@@ -61,10 +61,10 @@ export function makePartGeometries() {
   G.hairBun = (() => { const a = new THREE.SphereGeometry(0.148, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58); a.scale(0.96, 1, 1.06); a.rotateX(-0.45); a.translate(0, 0.16, -0.01); const b = new THREE.SphereGeometry(0.07, 6, 5); b.translate(0, 0.2, -0.14); return mergeSimple([a, b]); })();
   G.topi = (() => {
     // dhaka topi: a soft cap, higher on one side, with a slight dent
-    const g = new THREE.CylinderGeometry(0.13, 0.148, 0.12, 10, 1);
+    const g = new THREE.CylinderGeometry(0.128, 0.146, 0.085, 10, 1);
     const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); if (y > 0) p.setY(i, y + x * 0.25 + 0.01); }
-    g.computeVertexNormals(); g.translate(0, 0.29, -0.005); g.rotateX(-0.08);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); if (y > 0) p.setY(i, y + x * 0.18 + 0.01); }
+    g.computeVertexNormals(); g.translate(0, 0.27, -0.005); g.rotateX(-0.08);
     return g;
   })();
   G.upperArm = taper(0.1, 0.085, 0.1, 0.085, 0.3);

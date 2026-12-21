@@ -73,11 +73,11 @@ tests/                Playwright specs + screenshots
 - [x] Microbus, tempos, motorbikes on loop with honks
 - [x] Ambient audio: horns, chatter, birds, bells, footsteps, wind, music
 ### Phase 5 — Missions 1–4
-- [ ] Mission runner, objective marker, dialogue, clock, wallet, khusi, moments, save
-- [ ] M1 morning: bells, chiya with Aama on roof, kitchen help mini-game
-- [ ] M2 bus stop + microbus balance mini-game
-- [ ] M3 Asan bargaining x3 on budget
-- [ ] M4 dal bhat + momo folding
+- [x] Mission runner, objective marker, dialogue, clock, wallet, khusi, moments, save
+- [x] M1 morning: bells, chiya with Aama on roof, kitchen help mini-game
+- [x] M2 bus stop + microbus balance mini-game
+- [x] M3 Asan bargaining x3 on budget
+- [x] M4 dal bhat + momo folding
 ### Phase 6 — Missions 5–7 + summary
 - [ ] M5 kite fight, ping swing, tika/jamara/dakshina blessing
 - [ ] M6 diyos vs wind, rangoli, feed crow/dog/cow, Bhai Tika, Deusi-Bhailo rhythm

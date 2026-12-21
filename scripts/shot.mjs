@@ -9,7 +9,7 @@ const logs = [];
 page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) logs.push(m.type() + ': ' + m.text()); });
 page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
 const t0 = Date.now();
-await page.goto(`http://localhost:4173/?quality=${q}&test=1`);
+await page.goto(`http://localhost:4173/?quality=${q}&test=1&${process.argv[5] || "missions=0"}`);
 await page.waitForFunction(() => window.__game && window.__game.ready, null, { timeout: 180000 });
 console.log('ready in', (Date.now() - t0) / 1000, 's');
 for (const s of shots) {

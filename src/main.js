@@ -19,6 +19,13 @@ import { People } from './npc/npcs.js';
 import { Animals } from './npc/animals.js';
 import { Traffic } from './vehicles/vehicles.js';
 import { Audio } from './audio/audio.js';
+import { Hud } from './ui/hud.js';
+import { Interior } from './world/interior.js';
+import { Family } from './npc/family.js';
+import { MissionRunner } from './missions/runner.js';
+import { t } from './core/i18n.js';
+import { Minimap } from './ui/minimap.js';
+import { TouchControls, PauseMenu, showTitle } from './ui/menus.js';
 
 const params = new URLSearchParams(location.search);
 const settings = Object.assign({ quality: detectDefaultQuality(), volume: 0.8, muted: false, lang: 'en', sens: 1 }, loadSettings() || {});
@@ -28,6 +35,13 @@ const game = {
   params, settings, systems: [], paused: false, time: 0,
   uniforms: { uNight: { value: 0 }, uPower: { value: 1 }, uTime: { value: 0 }, uWind: { value: 0.5 } },
   saveSettings: () => saveSettings(game.settings),
+  t,
+  autoplay: params.get('auto') === '1',
+  tickers: [],
+  // run fn(dt) every frame until it returns false
+  addTicker(fn) { game.tickers.push(fn); },
+  // wait in game time (pauses with the game)
+  wait(sec) { return new Promise((res) => { let left = sec; game.addTicker((dt) => { left -= dt; if (left <= 0) { res(); return false; } return true; }); }); },
 };
 window.__game = game;
 
@@ -64,17 +78,38 @@ async function boot() {
   game.traffic = new Traffic(game);
   game.audio = new Audio(game);
   game.systems.push(game.people, game.animals, game.traffic, game.audio);
+  game.interior = new Interior(game);
+  game.family = new Family(game);
+  game.hud = new Hud(game);
+  game.missions = new MissionRunner(game);
+  game.systems.push({ update: (dt) => game.interior.tick(dt) }, game.missions, { update: () => game.hud.update() });
+  game.minimap = new Minimap(game, game.hud.minimap);
+  game.touch = new TouchControls(game);
+  game.pause = new PauseMenu(game);
+  game.cam.sens = settings.sens ?? 1;
+  game.systems.push({ update: () => { game.touch.update(); if (game.hud.visible) game.minimap.draw(); } });
+  if (params.get('new') === '1') game.state.reset();
+  else game.state.load();
+  // dev/test shortcut: ?jump=3.1 starts at mission 3, step 1
+  if (params.get('jump')) { const [m, st] = params.get('jump').split('.').map(Number); Object.assign(game.state.s, { mission: m, step: st || 0, player: null }); }
   game.player.teleport(POI.playerStart.x, POI.playerStart.z, Math.PI);
-  game.state.setHour(Number(params.get('hour') || 8));
+  if (params.get('hour')) game.state.setHour(Number(params.get('hour')));
+  game.hud.refresh();
   // compile shaders before the first frame to avoid a hitch
   game.day.update(game.state.hour, game.player.pos, 0);
   game.cam.update(0.016, true);
   game.crowd.update(0.016, game.camera);
   game.renderer.compile(game.scene, game.camera);
+  // also compile the indoor lighting variant now, so walking into the house never stutters
+  game.interior.setActive(true); game.renderer.compile(game.scene, game.camera); game.interior.setActive(false);
   setLoad('Ready', 1);
   document.getElementById('loading').classList.add('done');
   game.ready = true;
   requestAnimationFrame(loop);
+  if (params.get('missions') !== '0') {
+    if (!game.autoplay && !params.get('jump') && params.get('new') !== '1' && params.get('title') !== '0') await showTitle(game);
+    game.missions.start();
+  }
 }
 
 function loop(now) {
@@ -84,6 +119,7 @@ function loop(now) {
   game.time += dt;
   game.uniforms.uTime.value = game.time;
   if (!game.paused) game.player.update(dt);
+  if (game.tickers.length && !game.paused) { const list = game.tickers; game.tickers = []; for (const f of list) if (f(dt) !== false) game.tickers.push(f); }
   for (const s of game.systems) s.update?.(dt);
   game.cam.update(dt);
   game.crowd.update(dt, game.camera);
@@ -100,6 +136,9 @@ function loop(now) {
 game.debug = {
   setHour: (h) => game.state.setHour(h),
   teleport: (x, z, yaw) => game.player.teleport(x, z, yaw),
+  mission: () => { const r = game.missions, s = game.state.s; return { mission: s.mission, step: s.step, id: r.step?.id || null, busy: r.busy, target: r.target(), hour: s.hour, rupees: s.rupees, khusi: s.khusi, moments: s.moments.slice(), finished: s.finished }; },
+  // walk-free shortcut for tests: stand right at the current objective
+  toTarget: () => { const tg = game.missions.target(); if (tg) game.player.teleport(tg.x + 0.6, tg.z + 0.6, game.player.yaw); return !!tg; },
   stats: () => ({ ...game.engine.stats, x: game.player.pos.x, y: game.player.pos.y, z: game.player.pos.z }),
   topView: (x = 0, z = -10, h = 170) => { game.cam.setShot(new THREE.Vector3(x + 60, h, z + 90), new THREE.Vector3(x, 0, z), 0); },
   follow: () => game.cam.follow(),
