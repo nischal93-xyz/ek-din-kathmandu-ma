@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1230" />
+  <title>Ek Din Kathmandu Ma — A Day in Kathmandu</title>
+  <style>html,body{margin:0;height:100%;background:#170b16;overflow:hidden}#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#3d1c2c 0%,#170b16 70%);color:#fff4e0;font-family:system-ui,sans-serif;z-index:50}</style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 L52 24 L44 24 L56 38 L46 38 L58 52 L6 52 L18 38 L8 38 L20 24 L12 24 Z' fill='%23c0392b'/%3E%3Ccircle cx='32' cy='58' r='4' fill='%23f39c12'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="ui"></div>
+  <div id="loading">
+    <div class="load-inner">
+      <div class="load-title">Ek Din Kathmandu Ma</div>
+      <div class="load-sub">एक दिन काठमाडौंमा</div>
+      <div class="load-bar"><div id="load-fill"></div></div>
+      <div id="load-text">Lighting the first diyo…</div>
+    </div>
+  </div>
+  <noscript>This game needs JavaScript and WebGL.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
