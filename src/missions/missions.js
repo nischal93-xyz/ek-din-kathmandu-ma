@@ -20,8 +20,8 @@ export function familyAtTable(g, r, action = 'sit') {
   f.place('aama', R(1.0, 1.55, -0.18), Math.PI, action);
   f.place('buwa', R(2.05, 0.8, -0.18), -Math.PI / 2, action);
   f.place('didi', R(-0.05, 0.8, -0.18), Math.PI / 2, action);
-  f.place('hajurba', R(2.3, -0.4, -0.18), -2.4, action);
-  f.place('hajurama', R(-0.2, -0.3, -0.18), 2.4, action);
+  f.place('hajurba', R(2.15, -0.2, -0.18), -0.85, action);
+  f.place('hajurama', R(-0.1, -0.15, -0.18), 0.85, action);
   r.posePlayer(R(1.0, 0.05, -0.18), 0, action);
 }
 export async function goInside(g, r, hour) {
