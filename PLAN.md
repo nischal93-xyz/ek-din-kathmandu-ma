@@ -1,0 +1,90 @@
+# PLAN.md — Ek Din Kathmandu Ma (A Day in Kathmandu)
+
+## Architecture
+
+```
+index.html            loading screen + canvas + UI root
+src/main.js           boot: textures -> world -> systems -> title screen -> loop
+src/core/
+  engine.js           renderer, scene, camera, post-processing (bloom, SSAO), resize, loop
+  quality.js          Low / Medium / High presets
+  input.js            keyboard, mouse drag, touch (joystick + buttons), unified actions
+  state.js            game state (time, rupees, khusi, moments, mission progress) + events
+  save.js             localStorage save/load (try/catch)
+  i18n.js             t(key), language toggle (English / नेपाली)
+  rng.js, util.js     seeded random, math helpers
+src/world/
+  textures.js         canvas-generated texture layers -> DataArrayTexture
+  worldMaterial.js    shared MeshStandardMaterial using the texture array (+ bump from height)
+  meshBuilder.js      fast geometry builder (boxes, prisms, cylinders) with layer/colour attributes
+  layout.js           the map: streets, square, plazas, lots, landmark positions
+  collision.js        AABB colliders + ground heights + camera ray-cast (spatial hash)
+  buildings.js        Newari houses (brick, plaster, aankhi jhyal windows, roofs, shutters, balconies)
+  props.js            instanced repeated props (windows, tanks, dishes, poles, wires, laundry)
+  temple.js           multi-tier pagoda with struts + bells on a stepped plinth
+  stupa.js            white stupa with eyes, harmika, spire and prayer flags
+  square.js           Basantapur platforms, dhunge dhara, ping swing, ground
+  terrain.js          valley hills + snowy Himalaya ring
+  sky.js              sky dome shader (gradient, sun, clouds, stars)
+  daycycle.js         time of day -> sun, sky, fog, exposure, night factor
+  festival.js         garlands, diyos, string lights, rangoli, kites in the sky
+  interior.js         the family room used for indoor scenes
+src/player/           player controller + character rig
+src/camera/           follow camera with wall collision, cinematic camera paths
+src/npc/              crowd renderer (instanced body parts), NPC walkers, family, animals
+src/vehicles/         microbus, tempos, motorbikes on a loop road
+src/missions/         mission definitions + runner, objective marker
+src/minigames/        balance, bargain, momo, kite, ping, diyo, rangoli, tika, rhythm, cards
+src/ui/               title, HUD, minimap, dialogue, pause/settings, joystick, summary
+src/audio/            Web Audio synth: ambience, bells, footsteps, wind, music, madal, sfx
+src/data/             strings (en/ne), mission data, characters
+tests/                Playwright specs + screenshots
+```
+
+## Phase checklist
+
+### Phase 1 — Setup, blockout, movement, camera, collision
+- [ ] Vite + Three.js pinned, scripts, start-windows.bat / start-mac.command, README
+- [ ] Engine loop, resize, quality presets
+- [ ] Map layout: square, streets, plazas, building lots
+- [ ] Blockout buildings + ground
+- [ ] Player controller (WASD/arrows, Shift run), capsule vs AABB collision, steps
+- [ ] Follow camera with mouse drag + wall avoidance
+- [ ] Playwright harness: console-error guard, walk test, screenshots
+### Phase 2 — Art pass
+- [ ] Canvas textures: brick, mortar, carved wood, stone paving, plaster, tin, tiles, shutters, signs
+- [ ] Texture-array world material with bump + variation tint
+- [ ] Detailed Newari houses: aankhi jhyal, overhangs, uneven roofs, balconies, laundry, tanks, dishes, shutters
+- [ ] Electric poles + tangled wires
+- [ ] Pagoda temple with struts and bells
+- [ ] Stupa with eyes + prayer flags (wind shader)
+- [ ] Dhunge dhara, Basantapur platforms
+- [ ] Sun + soft shadows, hemisphere light, fog/haze, sky dome
+- [ ] Hills + Himalaya
+- [ ] Bloom, SSAO (High), tone mapping
+- [ ] Player character model + idle/walk/run animation
+### Phase 3 — Day/night + festivals
+- [ ] Day cycle 6 AM–11 PM driving sun/sky/fog/exposure
+- [ ] Night: window glow, diyos (instanced), string lights, glow decals
+- [ ] Marigold garlands, kites in sky, ping swing, rangoli
+### Phase 4 — Life
+- [ ] Instanced crowd renderer, NPC walkers with outfits (daura-suruwal + dhaka topi, kurta, saree, jackets)
+- [ ] Dogs sleeping, cows resting, pigeons flying off
+- [ ] Microbus, tempos, motorbikes on loop with honks
+- [ ] Ambient audio: horns, chatter, birds, bells, footsteps, wind, music
+### Phase 5 — Missions 1–4
+- [ ] Mission runner, objective marker, dialogue, clock, wallet, khusi, moments, save
+- [ ] M1 morning: bells, chiya with Aama on roof, kitchen help mini-game
+- [ ] M2 bus stop + microbus balance mini-game
+- [ ] M3 Asan bargaining x3 on budget
+- [ ] M4 dal bhat + momo folding
+### Phase 6 — Missions 5–7 + summary
+- [ ] M5 kite fight, ping swing, tika/jamara/dakshina blessing
+- [ ] M6 diyos vs wind, rangoli, feed crow/dog/cow, Bhai Tika, Deusi-Bhailo rhythm
+- [ ] M7 cards, load-shedding candles, sleep, end-of-day summary
+### Phase 7 — UI
+- [ ] Title screen with fly-over, HUD, minimap, pause menu, settings (quality, volume, mute, language), phone controls
+### Phase 8 — Performance + bugs
+- [ ] Draw-call/triangle budget check, fps log, Low/Medium/High verified
+- [ ] 3 full playthroughs with reload mid-way, fix all issues
+- [ ] CHANGELOG.md, Known issues, final screenshots, deploy

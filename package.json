@@ -1,0 +1,22 @@
+{
+  "name": "ek-din-kathmandu-ma",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ek Din Kathmandu Ma - A Day in Kathmandu. A cozy 3D browser game set during Dashain and Tihar.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "serve": "node scripts/serve.mjs",
+    "test": "npm run build && playwright test",
+    "test:only": "playwright test"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "vite": "8.4.4"
+  }
+}
