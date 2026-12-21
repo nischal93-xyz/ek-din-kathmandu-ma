@@ -86,5 +86,5 @@ tests/                Playwright specs + screenshots
 - [x] Title screen with fly-over, HUD, minimap, pause menu, settings (quality, volume, mute, language), phone controls
 ### Phase 8 — Performance + bugs
 - [x] Draw-call/triangle budget check, fps log, Low/Medium/High verified
-- [ ] 3 full playthroughs with reload mid-way, fix all issues
-- [ ] CHANGELOG.md, Known issues, final screenshots, deploy
+- [x] 3 full playthroughs with reload mid-way, fix all issues
+- [x] CHANGELOG.md, Known issues, final screenshots, deploy

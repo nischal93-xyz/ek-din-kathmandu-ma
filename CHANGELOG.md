@@ -40,11 +40,16 @@
 - The phone joystick no longer throws an error when the browser refuses pointer capture.
 - Kite fight: rival kites could get an invalid position, which made the screen go black. Fixed.
 - Card game: crashed when it opened. Fixed.
+- In cut-scenes the bottom cinema bar covered the lower half of every dialogue box. Dialogue now sits above it.
+- On tall phone screens cut-scenes widen their view so the family stays in frame.
+- At lunch the grandparents sat facing away from the table. Fixed.
+- The end-of-day summary was partly hidden behind the cinema bars. Fixed, and it is more compact.
 - Festival decorations made lighter (about 1 million fewer triangles per frame) with no visible difference.
 
 ## Known issues
 - Dashain and Tihar are about two weeks apart in real life. The game blends them into one festival day on purpose.
 - The family room is a single room used for every indoor scene.
+- Story scenes and mini-games were tested by an automatic player. Every mini-game was also seen on screen, but a person playing by hand may still find rough timing in some of them.
 - Pigeons stay on the ground at night instead of going to roost.
 - Pedestrians sometimes brush through each other in crowded spots. They never walk into houses.
 - On a very old laptop, start on Low. High adds ambient occlusion, which costs a lot on integrated graphics.

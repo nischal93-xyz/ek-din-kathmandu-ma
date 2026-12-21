@@ -92,3 +92,10 @@ npm test           # builds, then runs the Playwright tests in headless Chrome
   (start at mission 5), `?hour=19.5`, `?title=0` (skip the title screen), `?auto=1` (mini-games play themselves — used by the tests).
 - Tests live in `tests/`. They fail on any console warning or error, take screenshots at four times of
   day on desktop and phone sizes, and play the whole story with a page reload in the middle to check saving.
+
+---
+
+## Play it online
+
+A playable copy lives at **https://claude.ai/artifact/JRSHdPBU1KtoGPCbgd2Vx9** (private to you until you share it from that page).
+Click once inside the game so it gets the keyboard, then play as normal.
