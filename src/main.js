@@ -64,6 +64,7 @@ async function boot() {
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = game.engine.tick(now);
+  const c0 = performance.now();
   game.time += dt;
   game.uniforms.uTime.value = game.time;
   if (!game.paused) game.player.update(dt);
@@ -72,7 +73,10 @@ function loop(now) {
   game.crowd.update(dt, game.camera);
   game.day.update(game.state.hour, game.player.pos, dt);
   game.sky.mesh.position.copy(game.camera.position);
+  const c1 = performance.now();
   game.engine.render();
+  const st = game.engine.stats;
+  st.cpuMs = st.cpuMs ? st.cpuMs * 0.9 + (c1 - c0) * 0.1 : c1 - c0;
   game.input.endFrame();
 }
 

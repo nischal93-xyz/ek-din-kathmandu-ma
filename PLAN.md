@@ -44,25 +44,25 @@ tests/                Playwright specs + screenshots
 ## Phase checklist
 
 ### Phase 1 — Setup, blockout, movement, camera, collision
-- [ ] Vite + Three.js pinned, scripts, start-windows.bat / start-mac.command, README
-- [ ] Engine loop, resize, quality presets
-- [ ] Map layout: square, streets, plazas, building lots
-- [ ] Blockout buildings + ground
-- [ ] Player controller (WASD/arrows, Shift run), capsule vs AABB collision, steps
-- [ ] Follow camera with mouse drag + wall avoidance
-- [ ] Playwright harness: console-error guard, walk test, screenshots
+- [x] Vite + Three.js pinned, scripts, start-windows.bat / start-mac.command, README
+- [x] Engine loop, resize, quality presets
+- [x] Map layout: square, streets, plazas, building lots
+- [x] Blockout buildings + ground
+- [x] Player controller (WASD/arrows, Shift run), capsule vs AABB collision, steps
+- [x] Follow camera with mouse drag + wall avoidance
+- [x] Playwright harness: console-error guard, walk test, screenshots
 ### Phase 2 — Art pass
-- [ ] Canvas textures: brick, mortar, carved wood, stone paving, plaster, tin, tiles, shutters, signs
-- [ ] Texture-array world material with bump + variation tint
-- [ ] Detailed Newari houses: aankhi jhyal, overhangs, uneven roofs, balconies, laundry, tanks, dishes, shutters
-- [ ] Electric poles + tangled wires
-- [ ] Pagoda temple with struts and bells
-- [ ] Stupa with eyes + prayer flags (wind shader)
-- [ ] Dhunge dhara, Basantapur platforms
-- [ ] Sun + soft shadows, hemisphere light, fog/haze, sky dome
-- [ ] Hills + Himalaya
-- [ ] Bloom, SSAO (High), tone mapping
-- [ ] Player character model + idle/walk/run animation
+- [x] Canvas textures: brick, mortar, carved wood, stone paving, plaster, tin, tiles, shutters, signs
+- [x] Texture-array world material with bump + variation tint
+- [x] Detailed Newari houses: aankhi jhyal, overhangs, uneven roofs, balconies, laundry, tanks, dishes, shutters
+- [x] Electric poles + tangled wires
+- [x] Pagoda temple with struts and bells
+- [x] Stupa with eyes + prayer flags (wind shader)
+- [x] Dhunge dhara, Basantapur platforms
+- [x] Sun + soft shadows, hemisphere light, fog/haze, sky dome
+- [x] Hills + Himalaya
+- [x] Bloom, SSAO (High), tone mapping
+- [x] Player character model + idle/walk/run animation (refined further in Phase 4)
 ### Phase 3 — Day/night + festivals
 - [ ] Day cycle 6 AM–11 PM driving sun/sky/fog/exposure
 - [ ] Night: window glow, diyos (instanced), string lights, glow decals

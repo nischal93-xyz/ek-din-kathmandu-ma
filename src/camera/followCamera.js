@@ -22,7 +22,8 @@ export class FollowCamera {
   snap() { const p = this.game.player; this.target.set(p.pos.x, p.pos.y + 1.55, p.pos.z); this.yaw = p.yaw + Math.PI; this.curDist = this.wantDist; this.update(0.001, true); }
   // Cinematic shot: fixed position looking at a point, blends in over `blend` seconds
   setShot(pos, look, blend = 1.0, fov) { this.mode = 'shot'; this.shot = { pos: pos.clone(), look: look.clone(), t: 0, blend, fov }; this._from = this.cam.position.clone(); this._fromLook = this._lastLook ? this._lastLook.clone() : look.clone(); }
-  follow() { this.mode = 'follow'; this.shot = null; this.cam.fov = 58; this.cam.updateProjectionMatrix(); }
+  baseFov() { return this.cam.aspect < 0.8 ? 72 : 58; }
+  follow() { this.mode = 'follow'; this.shot = null; this.cam.fov = this.baseFov(); this.cam.updateProjectionMatrix(); }
   update(dt, force = false) {
     const g = this.game, inp = g.input, cam = this.cam;
     const look = inp.consumeLook();
@@ -38,6 +39,7 @@ export class FollowCamera {
       return;
     }
     if (g.paused && !force) return;
+    if (Math.abs(cam.fov - this.baseFov()) > 0.1) { cam.fov = this.baseFov(); cam.updateProjectionMatrix(); }
     const p = g.player;
     if (Math.abs(look.x) + Math.abs(look.y) > 0) {
       this.yaw -= look.x * 0.0055 * this.sens;

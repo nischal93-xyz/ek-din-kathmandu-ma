@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { MeshBuilder } from './meshBuilder.js';
 import { L } from './textures.js';
 import { trs } from './batching.js';
+import { prayerFlags } from './flags.js';
 
 function eyesTexture() {
   const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
@@ -56,12 +57,13 @@ export function buildStupa(ctx, cx, cz) {
   b.box(0, hy, 0, 2.5, 0.25, 2.5, { layer: L.gold, color: '#e8c070' });
   b.box(0, hy + 0.25, 0, 2.2, 1.7, 2.2, { layer: L.whitewash, color: '#ffffff' });
   b.box(0, hy + 1.95, 0, 2.6, 0.22, 2.6, { layer: L.gold, color: '#e8c070' });
-  // 13 golden steps of the spire
+  // 13 golden steps of the spire, clearly stepped
   let sy = hy + 2.17;
   for (let i = 0; i < 13; i++) {
-    const s = 2.1 - i * 0.12;
-    b.frustum(0, sy, 0, s, s, s - 0.1, s - 0.1, 0.28, L.gold, i % 2 ? '#f0c868' : '#e4b458', { cap: true });
-    sy += 0.28;
+    const s = 2.05 - i * 0.115;
+    b.frustum(0, sy, 0, s, s, s - 0.08, s - 0.08, 0.2, L.gold, i % 2 ? '#f0c868' : '#e4b458', { cap: true });
+    b.box(0, sy + 0.2, 0, s - 0.3, 0.09, s - 0.3, { layer: L.gold, color: '#a07838' });
+    sy += 0.29;
   }
   // umbrella + pinnacle
   b.lathe(0, sy, 0, [[0.3, 0], [1.25, 0.25], [1.2, 0.4], [0.25, 0.55]], 16, L.gold, '#f6d27a');
@@ -87,6 +89,15 @@ export function buildStupa(ctx, cx, cz) {
   }
   eyes.receiveShadow = true; ctx.scene.add(eyes);
   ctx.collision.addCircle(cx, cz, 5.0, 40, 'stupaDome');
+  // prayer flags from the spire out to the rooftops around the plaza
+  const top = new THREE.Vector3(cx, sy + 0.3, cz);
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + 0.11;
+    const r = 15.5;
+    const end = new THREE.Vector3(cx + Math.cos(a) * r * 1.1, 9.2 + Math.sin(i * 2.3) * 1.2, cz + Math.sin(a) * r);
+    prayerFlags(ctx.inst, ctx.strings, top, end, 1.6);
+  }
   return { topY, center: new THREE.Vector3(cx, topY - 1.0, cz), domeY: dy };
 }
 

@@ -6,7 +6,7 @@ import { L } from './textures.js';
 // metres per texture repeat for each layer
 export const TILE = {
   [L.brick]: 1.0, [L.brickOld]: 1.0, [L.plaster]: 2.2, [L.woodCarved]: 0.5, [L.woodPlank]: 1.2,
-  [L.stonePave]: 2.6, [L.brickPave]: 1.8, [L.stoneBlock]: 1.6, [L.tin]: 1.6, [L.tiles]: 1.4,
+  [L.stonePave]: 1.8, [L.brickPave]: 1.7, [L.stoneBlock]: 1.6, [L.tin]: 1.6, [L.tiles]: 1.4,
   [L.shutter]: 1, [L.asphalt]: 5, [L.concrete]: 2.5, [L.ground]: 5, [L.whitewash]: 3, [L.gold]: 0.8,
   [L.signs]: 1, [L.flagPrint]: 1, [L.cloth]: 1, [L.domeArcs]: 1, [L.grass]: 5,
 };

@@ -41,13 +41,13 @@ export const POI = {
   stupa: { x: -45, z: 0 },
   ping: { x: 13, z: -9 },
   dabali: { x: 14, z: 9 },
-  dhara: { x: -16, z: 12.5 },
+  dhara: { x: -16, z: 11.5 },
   square: { x: 0, z: 0 },
   playerStart: { x: 46, z: -1 },
 };
 
 // sunken stone water spout pit: rectangle + step size
-export const PITS = [{ x0: -21, z0: 9, x1: -11, z1: 16.5, steps: 3, stepH: 0.45, stepW: 1.0 }];
+export const PITS = [{ x0: -22, z0: 6.5, x1: -10, z1: 16.5, steps: 3, stepH: 0.45, stepW: 0.9 }];
 
 export function inRect(r, x, z, pad = 0) { return x >= r[0] - pad && x <= r[2] + pad && z >= r[1] - pad && z <= r[3] + pad; }
 

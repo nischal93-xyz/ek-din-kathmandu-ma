@@ -124,10 +124,10 @@ function shopGoods(b, x, w, zf, depth, rng) {
   for (let s = 0; s < 3; s++) {
     const y = 0.35 + s * 0.6;
     b.box(x, y, back, w - 0.2, 0.04, 0.4, { layer: L.woodPlank, color: '#8a6a50' });
-    for (let k = 0; k < 6; k++) {
-      const gw = rng.range(0.15, 0.32), gh = rng.range(0.18, 0.45);
+    for (let k = 0; k < 10; k++) {
+      const gw = rng.range(0.08, 0.18), gh = rng.range(0.1, 0.3);
       const col = new THREE.Color().setHSL(rng(), rng.range(0.45, 0.8), rng.range(0.4, 0.6));
-      b.box(x - w / 2 + 0.25 + k * (w - 0.4) / 6, y + 0.04, back + rng.range(-0.05, 0.05), gw, gh, 0.25, { layer: L.cloth, color: col });
+      b.box(x - w / 2 + 0.2 + k * (w - 0.35) / 10, y + 0.04, back + rng.range(-0.05, 0.05), gw, gh, 0.16, { layer: L.cloth, color: col.multiplyScalar(0.8) });
     }
   }
   // counter
@@ -341,7 +341,7 @@ const CLOTH = ['#c0392b', '#2e86c1', '#f4d03f', '#27ae60', '#8e44ad', '#ecf0f1',
 function laundry(b, x0, x1, y, z, rng) {
   for (let x = x0; x < x1 - 0.3; x += rng.range(0.45, 0.8)) {
     if (rng.chance(0.3)) continue;
-    const w = rng.range(0.35, 0.6), h = rng.range(0.4, 0.8);
+    const w = rng.range(0.28, 0.45), h = rng.range(0.3, 0.6);
     const col = new THREE.Color(rng.pick(CLOTH));
     b.quad([x, y - h, z + 0.02], [w, 0, 0], [0, h, 0], L.cloth, col, { normal: [0, 0, 1] });
     b.quad([x + w, y - h, z + 0.01], [-w, 0, 0], [0, h, 0], L.cloth, col.clone().multiplyScalar(0.8), { normal: [0, 0, -1] });
@@ -399,7 +399,7 @@ export function generateHouses(ctx) {
         else { rz0 = s; rz1 = s + w; rx0 = e.dir < 0 ? e.at - depth : e.at; rx1 = e.dir < 0 ? e.at : e.at + depth; }
         if (grid.free(rx0 + 0.01, rz0 + 0.01, rx1 - 0.01, rz1 - 0.01)) {
           grid.occupy(rx0, rz0, rx1, rz1);
-          const style = rng.chance(0.42) ? 'newari' : rng.chance(0.3) ? 'mixed' : 'plaster';
+          const style = rng.chance(0.38) ? 'newari' : rng.chance(0.22) ? 'mixed' : 'plaster';
           const floors = rng.int(3, 5) + (rng.chance(0.12) ? 1 : 0);
           buildHouse(ctx, { cx: (rx0 + rx1) / 2, cz: (rz0 + rz1) / 2, ry: e.ry, W: w, D: depth, floors: Math.min(floors, 6), style, front: e });
           placed = true; break;
@@ -419,8 +419,8 @@ function fillGaps(ctx, grid) {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     if (used[j * W + i]) continue;
     // greedy rectangle
-    let w = 1; while (i + w < W && !used[j * W + i + w] && w < 14) w++;
-    let h = 1; outer: while (j + h < H && h < 14) { for (let q = 0; q < w; q++) if (used[(j + h) * W + i + q]) break outer; h++; }
+    let w = 1; while (i + w < W && !used[j * W + i + w] && w < 9) w++;
+    let h = 1; outer: while (j + h < H && h < 9) { for (let q = 0; q < w; q++) if (used[(j + h) * W + i + q]) break outer; h++; }
     for (let jj = j; jj < j + h; jj++) for (let ii = i; ii < i + w; ii++) used[jj * W + ii] = 1;
     const x0 = grid.x0 + i, z0 = grid.z0 + j, x1 = x0 + w, z1 = z0 + h;
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -430,7 +430,52 @@ function fillGaps(ctx, grid) {
     const col = plaster ? new THREE.Color(rng.pick(PLASTER)).multiplyScalar(0.92) : new THREE.Color(1, 1, 1).multiplyScalar(rng.range(0.85, 1.02));
     b.box(cx, 0, cz, w, ht, h, { layers: { side: plaster ? L.plaster : L.brick, top: L.concrete }, color: col, ao: 0.3, skip: 'u' });
     b.box(cx, ht, cz, w, 0.7, h, { layers: { side: plaster ? L.plaster : L.brick, top: L.concrete }, color: col.clone().multiplyScalar(0.95), skip: 'u' });
-    if (rng.chance(0.3) && w > 2 && h > 2) ctx.inst.add('tank', trs(cx + rng.range(-w / 3, w / 3), ht, cz + rng.range(-h / 3, h / 3), 0), null);
+    if (rng.chance(0.45) && w > 2 && h > 2) ctx.inst.add('tank', trs(cx + rng.range(-w / 3, w / 3), ht + 0.7, cz + rng.range(-h / 3, h / 3), 0), null);
+    if (rng.chance(0.3) && w > 3 && h > 3) { b.box(cx + rng.range(-w / 4, w / 4), ht + 0.7, cz + rng.range(-h / 4, h / 4), Math.min(2.6, w - 1), 2.2, Math.min(2.6, h - 1), { layer: L.brick, color: '#ffffff', ao: 0.2, skip: 'u' }); }
+    else if (rng.chance(0.25) && w > 3 && h > 3) b.box(cx, ht + 0.7, cz, w - 0.6, 0.06, h - 0.6, { layer: L.tin, color: rng.pick(['#ffffff', '#d0d8dc', '#c9b8a8']), skip: 'u' });
     ctx.collision.add(x0, z0, x1, z1, ht + 0.7, -2, 'filler');
+    // windows on faces that look onto a street
+    const faces = [
+      { cx, cz: z1, ry: 0, len: w, out: [cx, z1 + 1.2] }, { cx, cz: z0, ry: Math.PI, len: w, out: [cx, z0 - 1.2] },
+      { cx: x1, cz, ry: Math.PI / 2, len: h, out: [x1 + 1.2, cz] }, { cx: x0, cz, ry: -Math.PI / 2, len: h, out: [x0 - 1.2, cz] },
+    ];
+    for (const f of faces) {
+      if (!grid.isWalk(f.out[0], f.out[1]) || f.len < 2.5) continue;
+      const n = Math.floor(f.len / 2.3), floors = Math.floor(ht / 2.8);
+      for (let fl = 1; fl < floors; fl++) for (let i = 0; i < n; i++) {
+        if (rng.chance(0.15)) continue;
+        const off = -f.len / 2 + (f.len / n) * (i + 0.5);
+        const m = trs(f.cx, 0, f.cz, f.ry).multiply(trs(off, fl * 2.8 + 1.45, 0, 0));
+        ctx.inst.add('winModern', m, new THREE.Color(rng.pick(['#ffffff', '#e8e0d0', '#cfe3ef'])));
+        ctx.inst.add('glass', m.clone().multiply(trs(0, 0, 0.025, 0, 1.2, 1.3, 1)), litColor(rng, ctx));
+      }
+    }
   }
+}
+
+// Low-detail houses filling the valley beyond the playable city (cheap instanced boxes).
+export function buildSprawl(scene, worldMat, rng, CITY) {
+  const b = new MeshBuilder(); b.uvJitter = false;
+  b.box(0, 0, 0, 1, 1, 1, { layers: { side: L.plaster, top: L.concrete }, color: '#ffffff', ao: 0.35, skip: 'u' });
+  const geo = b.build();
+  const pts = [];
+  // dense valley city on a loose grid, thinning out toward the hills
+  for (let gx = -330; gx <= 330; gx += 9) for (let gz = -340; gz <= 300; gz += 9) {
+    const x = gx + rng.range(-1.5, 1.5), z = gz + rng.range(-1.5, 1.5);
+    if (x > CITY.x0 - 6 && x < CITY.x1 + 6 && z > CITY.z0 - 6 && z < CITY.z1 + 6) continue;
+    const r = Math.hypot(x, z + 20);
+    if (r > 330 || rng() < (r - 140) / 260) continue;
+    if (Math.abs(x) < 6 && z > CITY.z1) continue; // a road out to the south
+    pts.push([x, z, r]);
+  }
+  const im = new THREE.InstancedMesh(geo, worldMat, pts.length);
+  pts.forEach(([x, z, r], i) => {
+    const w = rng.range(6, 8.6), d = rng.range(6, 8.6), h = rng.range(6, 14) * (1 - Math.min(0.55, r / 600));
+    im.setMatrixAt(i, trs(x, 0, z, rng.range(-0.04, 0.04), w, h, d));
+    const c = rng.chance(0.55) ? new THREE.Color(rng.pick(PLASTER)) : new THREE.Color(0.8, 0.48, 0.38);
+    im.setColorAt(i, c.multiplyScalar(rng.range(0.82, 1.0)));
+  });
+  im.castShadow = false; im.receiveShadow = false; im.name = 'sprawl';
+  scene.add(im);
+  return im;
 }

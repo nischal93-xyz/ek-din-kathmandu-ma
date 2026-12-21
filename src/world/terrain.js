@@ -16,7 +16,7 @@ uniform float uSnowGlow; uniform float uNight;
 varying vec3 vCol; varying vec3 vN; varying vec3 vW;
 void main() {
   float ndl = max( dot( normalize( vN ), uSunDir ), 0.0 );
-  vec3 c = vCol * ( uAmb + uSunCol * uSunI * ndl * 0.32 );
+  vec3 c = vCol * ( uAmb * 1.35 + uSunCol * uSunI * ndl * 0.42 );
   float snow = smoothstep( 0.8, 0.95, vCol.b );
   c += vec3( 1.0, 0.55, 0.45 ) * snow * uSnowGlow * ndl * 0.6; // alpenglow
   float dist = length( vW.xz - cameraPosition.xz );
@@ -28,15 +28,15 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-function ringMesh({ a0, a1, r0, r1, segA, segR, height, seed, colorFn, floorY = -4, sharp = 1.0 }) {
+function ringMesh({ a0, a1, r0, r1, segA, segR, height, seed, colorFn, floorY = -4, sharp = 1.0, freq = 6 }) {
   const pos = [], col = [];
   const P = (ai, ri) => {
     const a = a0 + (a1 - a0) * (ai / segA);
     const t = ri / segR;
     const r = r0 + (r1 - r0) * t;
     const prof = Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.8;
-    const n = fbm(a * 6, t * 2.5, 5, seed);
-    const ridge = 1 - Math.abs(fbm(a * 3.3 + 10, t * 1.5, 4, seed + 5) * 2 - 1);
+    const n = fbm(a * freq, t * 2.5, 5, seed);
+    const ridge = 1 - Math.abs(fbm(a * freq * 0.55 + 10, t * 1.5, 4, seed + 5) * 2 - 1);
     const h = Math.max(0, (n * 0.55 + Math.pow(ridge, sharp) * 0.6) * height * prof - height * 0.08);
     return [Math.cos(a) * r, floorY + h, Math.sin(a) * r, h / height, t, a];
   };
@@ -63,30 +63,31 @@ export function createTerrain(scene) {
     uAmb: { value: new THREE.Color(0.5, 0.55, 0.6) }, uHaze: { value: new THREE.Color(0.8, 0.85, 0.9) },
     uHazeAmt: { value: 0.75 }, uHazeNear: { value: 200 }, uHazeFar: { value: 2600 }, uSnowGlow: { value: 0 }, uNight: { value: 0 },
   };
-  const mk = () => new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, fog: false });
+  const mk = (own = {}) => new THREE.ShaderMaterial({ uniforms: { ...uniforms, ...own }, vertexShader: vert, fragmentShader: frag, fog: false });
   const tmp = new THREE.Color();
   // hills: forest green with terraced fields and little villages lower down
   const hills = ringMesh({
-    a0: 0, a1: Math.PI * 2, r0: 330, r1: 900, segA: 160, segR: 12, height: 230, seed: 3, sharp: 1.2,
+    a0: 0, a1: Math.PI * 2, r0: 340, r1: 950, segA: 300, segR: 22, height: 250, seed: 3, sharp: 1.3,
     colorFn: (h, t, a) => {
       const terr = h < 0.45 && (Math.floor(h * 40) % 2 === 0);
       const village = h < 0.3 && fbm(a * 40, t * 8, 2, 9) > 0.62;
-      if (village) return tmp.setRGB(0.75 + rng() * 0.2, 0.62, 0.52);
-      if (terr) return tmp.setRGB(0.5 + rng() * 0.08, 0.56 + rng() * 0.06, 0.3);
-      return tmp.setRGB(0.2 + h * 0.05 + rng() * 0.04, 0.34 + rng() * 0.05, 0.18);
+      if (village) return tmp.setRGB(0.78 + rng() * 0.15, 0.66, 0.56);
+      if (terr) return tmp.setRGB(0.46 + rng() * 0.1, 0.54 + rng() * 0.08, 0.26);
+      const forest = fbm(a * 30, t * 6, 3, 4);
+      return tmp.setRGB(0.12 + forest * 0.1 + rng() * 0.03, 0.26 + forest * 0.12 + rng() * 0.04, 0.12 + forest * 0.04);
     },
   });
-  const hillMesh = new THREE.Mesh(hills, mk()); hillMesh.name = 'hills';
+  const hillMesh = new THREE.Mesh(hills, mk({ uHazeAmt: { value: 0.5 }, uHazeNear: { value: 250 }, uHazeFar: { value: 1400 } })); hillMesh.name = 'hills';
   // Himalaya: a long jagged range across the northern horizon
   const himal = ringMesh({
-    a0: -Math.PI * 0.86, a1: -Math.PI * 0.14, r0: 1700, r1: 2700, segA: 220, segR: 10, height: 820, seed: 11, sharp: 2.2, floorY: -20,
+    a0: -Math.PI * 0.9, a1: -Math.PI * 0.1, r0: 1800, r1: 2900, segA: 320, segR: 14, height: 1150, seed: 11, sharp: 1.6, floorY: -60, freq: 4.5,
     colorFn: (h) => {
-      const snow = h > 0.42 + rng() * 0.08;
+      const snow = h > 0.3 + rng() * 0.05;
       if (snow) return tmp.setRGB(0.96, 0.97, 1.0);
       return tmp.setRGB(0.36 + h * 0.2, 0.4 + h * 0.2, 0.5 + h * 0.2);
     },
   });
-  const himalMesh = new THREE.Mesh(himal, mk()); himalMesh.name = 'himalaya';
+  const himalMesh = new THREE.Mesh(himal, mk({ uHazeAmt: { value: 0.3 }, uHazeNear: { value: 1200 }, uHazeFar: { value: 3400 } })); himalMesh.name = 'himalaya';
   scene.add(hillMesh, himalMesh);
   hillMesh.frustumCulled = himalMesh.frustumCulled = false;
   return { uniforms, meshes: [hillMesh, himalMesh] };

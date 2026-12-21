@@ -14,11 +14,16 @@ const PRIORITY = { square: 0.02, asan: 0.02, stupaPlaza: 0.02 };
 
 export function buildGround(ctx) {
   const b = new MeshBuilder();
-  // countryside base plane (fields) under everything
+  // countryside fields (a ring, so nothing covers the sunken water spout pit)
   const far = 900;
-  b.quad([-far, -0.06, far], [far * 2, 0, 0], [0, 0, -far * 2], L.grass, '#b8c890', { normal: [0, 1, 0], tile: 9 });
-  // city block base (under the houses)
-  b.quad([-110, -0.03, 88], [220, 0, 0], [0, 0, -224], L.ground, '#d0c4b0', { normal: [0, 1, 0] });
+  b.lathe(0, -0.07, -20, [[far, 0], [150, 0.001]], 48, L.grass, '#b8c890', { tile: 9 });
+  // the dense valley floor around the city (dusty ground, not fields)
+  b.lathe(0, -0.05, -20, [[340, 0], [140, 0.001]], 48, L.ground, '#c8b8a0', { tile: 7 });
+  // city base under the houses, with the pit cut out
+  const P = PITS[0], bx0 = -160, bx1 = 160, bz0 = -175, bz1 = 140;
+  for (const [a, c, d, e] of [[bx0, bz0, bx1, P.z0], [bx0, P.z1, bx1, bz1], [bx0, P.z0, P.x0, P.z1], [P.x1, P.z0, bx1, P.z1]]) {
+    b.quad([a, -0.03, e], [d - a, 0, 0], [0, 0, -(e - c)], L.ground, '#d0c4b0', { normal: [0, 1, 0] });
+  }
   for (const r of WALKABLE) {
     const [x0, z0, x1, z1, name] = r;
     const layer = SURFACE[name] ?? L.stonePave;
@@ -58,36 +63,45 @@ function buildPit(b, ctx) {
       const x0 = p.x0 + k * p.stepW, x1 = p.x1 - k * p.stepW, z0 = p.z0 + k * p.stepW, z1 = p.z1 - k * p.stepW;
       const yTop = -k * p.stepH, yBot = -(k + 1) * p.stepH;
       // the step tread ring (top of step k+1 level) drawn as a quad covering the inner rect (inner ones overdraw)
-      b.quad([x0, yBot + 0.001 * k, z1], [x1 - x0, 0, 0], [0, 0, -(z1 - z0)], L.stonePave, '#e8e2d8', { normal: [0, 1, 0] });
+      // tread ring between this step and the next one down (the last one is the basin floor)
+      const tc = k % 2 ? '#d8d0c4' : '#ece6dc';
+      const tq = (a, c, d, e) => { if (d - a > 0.001 && e - c > 0.001) b.quad([a, yBot, e], [d - a, 0, 0], [0, 0, -(e - c)], L.stonePave, tc, { normal: [0, 1, 0] }); };
+      if (k === p.steps - 1) tq(x0, z0, x1, z1);
+      else {
+        const w = p.stepW;
+        tq(x0, z0, x1, z0 + w); tq(x0, z1 - w, x1, z1); tq(x0, z0 + w, x0 + w, z1 - w); tq(x1 - w, z0 + w, x1, z1 - w);
+      }
       // risers (inward facing walls)
-      const h = p.stepH, c = '#cfc8bc';
+      const h = p.stepH, c = '#a8a090';
       b.quad([x0, yBot, z0], [x1 - x0, 0, 0], [0, h, 0], L.stoneBlock, c, { normal: [0, 0, 1] });
       b.quad([x1, yBot, z1], [-(x1 - x0), 0, 0], [0, h, 0], L.stoneBlock, c, { normal: [0, 0, -1] });
       b.quad([x0, yBot, z1], [0, 0, -(z1 - z0)], [0, h, 0], L.stoneBlock, c, { normal: [1, 0, 0] });
       b.quad([x1, yBot, z0], [0, 0, z1 - z0], [0, h, 0], L.stoneBlock, c, { normal: [-1, 0, 0] });
       void yTop;
     }
-    // water basin at the bottom, back wall with spouts (north side)
+    // back wall with three carved spouts (north side) facing south into the basin
     const by = -p.steps * p.stepH;
-    const ix0 = p.x0 + p.steps * p.stepW, ix1 = p.x1 - p.steps * p.stepW, iz0 = p.z0 + p.steps * p.stepW;
-    b.box((ix0 + ix1) / 2, by, iz0 + 0.4, ix1 - ix0, 1.7, 0.5, { layer: L.stoneBlock, color: '#c8c0b2' });
-    for (const sx of [-1.2, 0, 1.2]) {
+    const ix0 = p.x0 + p.steps * p.stepW, ix1 = p.x1 - p.steps * p.stepW, iz0 = p.z0 + p.steps * p.stepW, iz1 = p.z1 - p.steps * p.stepW;
+    b.box((ix0 + ix1) / 2, by, iz0 + 0.3, ix1 - ix0, 2.0, 0.6, { layer: L.stoneBlock, color: '#c8c0b2', ao: 0.25 });
+    b.box((ix0 + ix1) / 2, by + 2.0, iz0 + 0.3, ix1 - ix0 + 0.2, 0.15, 0.75, { layer: L.stoneBlock, color: '#b8b0a2' });
+    for (const sx of [-1.8, 0, 1.8]) {
       const x = cx + sx;
-      // carved makara spout
-      b.box(x, by + 0.9, iz0 + 0.75, 0.42, 0.42, 0.35, { layer: L.stoneBlock, color: '#a8a090' });
-      b.push(new THREE.Matrix4().makeTranslation(x, by + 1.0, iz0 + 0.9).multiply(new THREE.Matrix4().makeRotationX(1.1)));
-      b.box(0, 0, 0, 0.16, 0.6, 0.14, { layer: L.gold, color: '#c89850' });
+      b.box(x, by + 0.75, iz0 + 0.65, 0.55, 0.55, 0.2, { layer: L.stoneBlock, color: '#9a9284' }); // carved plaque
+      b.push(new THREE.Matrix4().makeTranslation(x, by + 0.95, iz0 + 0.7).multiply(new THREE.Matrix4().makeRotationX(1.25)));
+      b.box(0, 0, 0, 0.18, 0.62, 0.16, { layer: L.gold, color: '#b88a48' }); // makara spout
+      b.box(0, 0.6, 0.02, 0.24, 0.12, 0.22, { layer: L.gold, color: '#a07838' });
       b.pop();
-      // small shrine niche above
-      b.box(x, by + 1.35, iz0 + 0.68, 0.5, 0.35, 0.1, { layer: L.woodCarved, color: '#c09080' });
-      ctx.spouts.push(new THREE.Vector3(x, by + 0.9, iz0 + 1.2));
+      b.box(x, by + 1.35, iz0 + 0.62, 0.55, 0.5, 0.12, { layer: L.woodCarved, color: '#c09080' }); // small shrine niche
+      b.box(x, by + 1.38, iz0 + 0.7, 0.2, 0.3, 0.04, { layer: L.stoneBlock, color: '#c03020' }); // deity with sindoor
+      ctx.spouts.push(new THREE.Vector3(x, by + 1.0, iz0 + 1.3));
     }
-    ctx.collision.add(ix0, iz0, ix1, iz0 + 0.7, by + 1.7, by - 1, 'dharaWall');
+    void ix1; void iz1;
+    ctx.collision.add(ix0, iz0, ix1, iz0 + 0.65, by + 2.1, by - 1, 'dharaWall');
     // stone kerb around the pit
     b.box(cx, 0, p.z0 - 0.15, p.x1 - p.x0 + 0.6, 0.3, 0.3, { layer: L.stoneBlock, color: '#d8d0c4' });
     b.box(p.x0 - 0.15, 0, cz + 0.2, 0.3, 0.3, p.z1 - p.z0 - 0.3, { layer: L.stoneBlock, color: '#d8d0c4' });
     b.box(p.x1 + 0.15, 0, cz + 0.2, 0.3, 0.3, p.z1 - p.z0 - 0.3, { layer: L.stoneBlock, color: '#d8d0c4' });
-    ctx.water = { x0: ix0, x1: ix1, z0: iz0 + 0.7, z1: p.z1 - p.steps * p.stepW, y: by + 0.12 };
+    ctx.water = { x0: ix0, x1: ix1, z0: iz0 + 0.6, z1: iz0 + 2.2, y: by + 0.12 };
   }
 }
 
@@ -133,17 +147,17 @@ export function buildTrees(ctx, spots) {
       b.cylinder(0, 0, 0, 0.25, l, 6, L.woodPlank, '#7a6a5a', { rTop: 0.1 });
       b.pop();
     }
-    // canopy clusters
-    for (let k = 0; k < 11; k++) {
-      const a = rng() * Math.PI * 2, d = rng.range(0, r * 0.75);
-      const cy = 5.2 + rng.range(-0.8, 2.2) - d * 0.15;
-      const sz = rng.range(1.6, 2.6) * (r / 4.5);
+    // canopy: many small leafy clusters with colour variation
+    for (let k = 0; k < 26; k++) {
+      const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * r * 0.85;
+      const cy = 5.6 + rng.range(-0.6, 2.6) * (1 - d / (r * 1.2)) + (r - d) * 0.25;
+      const sz = rng.range(1.0, 1.7) * (r / 4.5);
       const g = new THREE.IcosahedronGeometry(sz, 1);
       const pa = g.attributes.position;
-      for (let i = 0; i < pa.count; i++) { const f = 0.82 + rng() * 0.3; pa.setXYZ(i, pa.getX(i) * f, pa.getY(i) * f * 0.75, pa.getZ(i) * f); }
+      for (let i = 0; i < pa.count; i++) { const f = 0.78 + rng() * 0.36; pa.setXYZ(i, pa.getX(i) * f, pa.getY(i) * f * 0.7, pa.getZ(i) * f); }
       g.computeVertexNormals();
-      const col = new THREE.Color().setHSL(0.24 + rng() * 0.06, 0.45, 0.32 + rng() * 0.1);
-      b.addGeometry(g, L.grass, col, new THREE.Matrix4().makeTranslation(x + Math.cos(a) * d, cy, z + Math.sin(a) * d), 0.6);
+      const col = new THREE.Color().setHSL(0.22 + rng() * 0.07, 0.5 + rng() * 0.15, 0.3 + rng() * 0.12);
+      b.addGeometry(g, L.grass, col, new THREE.Matrix4().makeTranslation(x + Math.cos(a) * d, cy, z + Math.sin(a) * d), 0.5);
     }
   }
   const mesh = new THREE.Mesh(b.build(), ctx.mat.world);
@@ -191,7 +205,7 @@ export function buildPolesAndWires(ctx) {
     let prev = null;
     for (let i = 0; i <= n; i++) {
       const t = (i + 0.5) / (n + 1);
-      const side = i % 2 ? 1 : -1;
+      const side = name.endsWith('Road') ? 1 : (i % 2 ? 1 : -1);
       const inset = name.endsWith('Road') ? 0.5 : 0.35;
       const x = alongX ? x0 + t * len : (side < 0 ? x0 + inset : x1 - inset);
       const z = alongX ? (side < 0 ? z0 + inset : z1 - inset) : z0 + t * len;

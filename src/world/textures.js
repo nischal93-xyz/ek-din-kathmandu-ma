@@ -16,7 +16,7 @@ export const LAYER_PBR = {
   brick: [0.88, 0, 1.6], brickOld: [0.92, 0, 1.8], plaster: [0.9, 0, 0.8], woodCarved: [0.7, 0, 2.6],
   woodPlank: [0.78, 0, 1.2], stonePave: [0.82, 0, 1.4], brickPave: [0.86, 0, 1.4], stoneBlock: [0.8, 0, 1.4],
   tin: [0.55, 0.45, 1.4], tiles: [0.8, 0, 1.6], shutter: [0.6, 0.35, 1.0], asphalt: [0.92, 0, 0.6],
-  concrete: [0.9, 0, 0.7], ground: [0.95, 0, 1.0], whitewash: [0.85, 0, 0.5], gold: [0.32, 0.9, 0.8],
+  concrete: [0.9, 0, 0.7], ground: [0.95, 0, 1.0], whitewash: [0.85, 0, 0.5], gold: [0.42, 0.85, 0.8],
   signs: [0.65, 0, 0.2], flagPrint: [0.9, 0, 0.1], cloth: [0.95, 0, 0.3], domeArcs: [0.85, 0, 0.4], grass: [0.95, 0, 1.0],
 };
 
@@ -111,10 +111,10 @@ function paintBrick(S, old) {
         if (old) { r *= 0.8; g *= 0.78; b *= 0.75; }
       } else {
         // Newari "dachi appa" bricks: fine red-orange with per-brick variation
-        let br = mix(158, 128, r1), bg = mix(66, 50, r1), bb = mix(44, 36, r1);
-        if (r2 > 0.9) { br *= 0.62; bg *= 0.6; bb *= 0.64; } // burnt brick
+        let br = mix(168, 142, r1), bg = mix(78, 60, r1), bb = mix(52, 42, r1);
+        if (r2 > 0.95) { br *= 0.72; bg *= 0.7; bb *= 0.72; } // burnt brick
         else if (r2 < 0.12) { br *= 1.12; bg *= 1.18; bb *= 1.1; } // pale brick
-        const k = 0.82 + 0.32 * grain + (r3 - 0.5) * 0.12;
+        const k = 0.88 + 0.2 * grain + (r3 - 0.5) * 0.1;
         r = br * k; g = bg * k; b = bb * k;
         const edge = sat((d - mortar) / 3);
         h = 0.62 + 0.3 * edge + 0.12 * grain;
@@ -144,13 +144,13 @@ function paintPlaster(S, rng) {
     // vertical rain streaks
     const streak = sat((nz(FB, u, v * 0.0625, 6) - 0.55) * 3) * (0.5 + 0.5 * big);
     let r = 226, g = 218, b = 200;
-    const stain = sat((big - 0.5) * 2.5);
-    r = mix(r, 196, stain); g = mix(g, 182, stain); b = mix(b, 150, stain);
+    const stain = sat((big - 0.55) * 2.0) * 0.7;
+    r = mix(r, 200, stain); g = mix(g, 188, stain); b = mix(b, 160, stain);
     const k = 0.92 + 0.12 * mid + 0.06 * fine - streak * 0.22;
     r *= k; g *= k; b *= k;
     let h = 0.55 + 0.15 * mid + 0.1 * fine;
     // peeled patch reveals brick
-    const peel = sat((nz(FC, u, v, 2) - 0.8) * 10);
+    const peel = sat((nz(FC, u, v, 2) - 0.88) * 12);
     if (peel > 0) {
       const bx = (x * 4) % 64, by = (y * 4) % 16;
       const mortar = bx < 4 || by < 3;
@@ -251,7 +251,7 @@ function cellIn(cuts, x, S) {
 function paintStonePave(S, rng) {
   const ly = new Layer(S);
   const rows = 5, rh = S / rows;
-  const rowCuts = []; for (let r = 0; r < rows; r++) rowCuts.push(cyclicCuts(rng, S, rng.int(2, 4), 0.25));
+  const rowCuts = []; for (let r = 0; r < rows; r++) rowCuts.push(cyclicCuts(rng, S, rng.int(2, 4), 0.12));
   for (let y = 0; y < S; y++) {
     const r = Math.floor(y / rh), lyy = y - r * rh;
     for (let x = 0; x < S; x++) {
@@ -262,11 +262,11 @@ function paintStonePave(S, rng) {
       const wear = nz(FA, u, v, 2), fine = nz(FC, u, v, 10);
       const gapW = 2.5 + nz(FB, u, v, 6) * 3;
       let cr, cg, cb, h;
-      if (d < gapW) { cr = 58; cg = 52; cb = 44; h = 0.1; }
+      if (d < gapW) { cr = 96; cg = 88; cb = 76; h = 0.15; }
       else {
-        const base = mix(118, 150, id), warm = hash2(c.i, r, 3) * 14;
-        const k = 0.84 + 0.22 * wear + 0.08 * fine;
-        cr = (base + warm) * k; cg = (base - 4 + warm * 0.5) * k; cb = (base - 12) * k;
+        const base = mix(148, 174, id), warm = 10 + hash2(c.i, r, 3) * 18;
+        const k = 0.88 + 0.16 * wear + 0.06 * fine;
+        cr = (base + warm) * k; cg = (base - 2 + warm * 0.55) * k; cb = (base - 16) * k;
         const edge = sat((d - gapW) / 10);
         h = 0.45 + 0.4 * edge + 0.1 * wear;
         const polish = sat((wear - 0.6) * 3); cr += polish * 14; cg += polish * 12; cb += polish * 10; // foot-polished
@@ -293,11 +293,11 @@ function paintBrickPave(S) {
     const id = hash2(bx * 2 + half, by, 77);
     const grain = nz(FA, u, v, 6), wear = nz(FB, u, v, 2);
     let r, g, bb, h;
-    if (d < 1.6 + nz(FC, u, v, 8) * 1.5) { r = 70; g = 60; bb = 50; h = 0.15; }
+    if (d < 1.6 + nz(FC, u, v, 8) * 1.5) { r = 120; g = 104; bb = 88; h = 0.15; }
     else {
-      const k = (0.8 + 0.25 * grain) * (0.85 + 0.25 * id);
-      r = 150 * k; g = 72 * k; bb = 50 * k;
-      const dust = sat((wear - 0.4) * 1.5); r = mix(r, 140, dust * 0.4); g = mix(g, 115, dust * 0.4); bb = mix(bb, 90, dust * 0.4);
+      const k = (0.86 + 0.18 * grain) * (0.86 + 0.24 * id);
+      r = 150 * k; g = 96 * k; bb = 74 * k;
+      const dust = sat((wear - 0.25) * 1.5); r = mix(r, 158, dust * 0.55); g = mix(g, 136, dust * 0.55); bb = mix(bb, 114, dust * 0.55);
       h = 0.6 + 0.3 * sat(d / 4);
     }
     ly.set(x, y, r, g, bb, h);
@@ -469,7 +469,7 @@ function paintWhitewash(S, arcs) {
     const a = nz(FA, u, v, 2), b2 = nz(FC, u, v, 10);
     const drip = sat((nz(FB, u, v * 0.0625, 10) - 0.62) * 3);
     const k = 0.95 + 0.05 * a - drip * 0.1;
-    ly.set(x, y, 242 * k, 238 * k, 228 * k, 0.5 + 0.1 * b2 + 0.1 * a);
+    ly.set(x, y, 214 * k, 210 * k, 200 * k, 0.5 + 0.1 * b2 + 0.1 * a);
   }
   if (arcs) {
     // saffron water arcs thrown onto the dome (repeats around it)
@@ -495,7 +495,7 @@ function paintGold(S) {
     const ham = nz(FC, u, v, 12), a = nz(FA, u, v, 2);
     const k = 0.75 + 0.3 * ham + 0.1 * a;
     const tarn = sat((nz(FB, u, v, 3) - 0.7) * 3);
-    ly.set(x, y, mix(222, 120, tarn) * k, mix(170, 100, tarn) * k, mix(70, 50, tarn) * k, 0.5 + 0.3 * ham);
+    ly.set(x, y, mix(200, 110, tarn) * k, mix(150, 92, tarn) * k, mix(62, 46, tarn) * k, 0.5 + 0.3 * ham);
   }
   return ly;
 }

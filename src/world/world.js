@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { buildTextures, L } from './textures.js';
 import { createWorldMaterial } from './worldMaterial.js';
 import { ChunkSet, Instancer } from './batching.js';
-import { generateHouses, defineHouseInstances, makeGlassMaterial } from './buildings.js';
+import { generateHouses, defineHouseInstances, makeGlassMaterial, buildSprawl } from './buildings.js';
 import { buildTemple, bellGeometry } from './temple.js';
 import { buildStupa, wheelGeometry } from './stupa.js';
 import { buildGround, buildTrees, buildPolesAndWires } from './ground.js';
@@ -12,6 +12,8 @@ import { createTerrain } from './terrain.js';
 import { CollisionWorld } from './collision.js';
 import { CITY, WALKABLE, POI } from './layout.js';
 import { makeRng } from '../core/rng.js';
+import { flagGeometry, StringSet, prayerFlags } from './flags.js';
+import { defineClutter, placeClutter } from './clutter.js';
 
 export async function buildWorld(game, progress) {
   const { scene, renderer, quality } = game;
@@ -29,12 +31,15 @@ export async function buildWorld(game, progress) {
     scene, rng: makeRng(1977), collision: new CollisionWorld(), chunks: new ChunkSet(40), inst: new Instancer(),
     mat: { world, flag: flagMat, glass }, houses: [], spouts: [],
     anchors: { doors: [], shops: [], sills: [], roofLines: [], roofs: [] },
+    strings: new StringSet(), shrines: [],
   };
   game.mat = ctx.mat;
   game.collision = ctx.collision;
   defineHouseInstances(ctx.inst, world, glass);
   ctx.inst.define('bell', bellGeometry(), world, { castShadow: false });
   ctx.inst.define('wheel', wheelGeometry(), world);
+  ctx.inst.define('flag', flagGeometry(), flagMat, { castShadow: false });
+  defineClutter(ctx.inst, world);
   await step('Building Newari houses…', 0.45);
   generateHouses(ctx);
   await step('Raising the pagoda and the stupa…', 0.65);
@@ -46,12 +51,37 @@ export async function buildWorld(game, progress) {
   });
   game.stupa = buildStupa(ctx, POI.stupa.x, POI.stupa.z);
   buildGround(ctx);
+  // water in the stone spout basin, and three streams
+  const wm = new THREE.MeshStandardMaterial({ color: 0x1c4650, roughness: 0.06, metalness: 0.25, transparent: true, opacity: 0.93 });
+  const w = ctx.water;
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(w.x1 - w.x0 - 0.1, w.z1 - w.z0), wm);
+  pool.rotation.x = -Math.PI / 2; pool.position.set((w.x0 + w.x1) / 2, w.y, (w.z0 + w.z1) / 2); pool.receiveShadow = true;
+  scene.add(pool);
+  const sm = new THREE.MeshStandardMaterial({ color: 0xbfe6f0, roughness: 0.1, transparent: true, opacity: 0.55, emissive: 0x204048, emissiveIntensity: 0.3 });
+  for (const sp of ctx.spouts) {
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, sp.y - w.y, 6, 1, true), sm);
+    st.position.set(sp.x, (sp.y + w.y) / 2, sp.z); scene.add(st);
+  }
   buildTrees(ctx, [
     { x: 20, z: 14 }, { x: -20, z: -14.5, r: 4 }, { x: -54, z: -10.5, r: 3.8 }, { x: 8, z: -70, r: 3.4, chautara: true },
     { x: 37, z: 1.5, r: 3, chautara: false },
   ]);
   await step('Stringing the wires…', 0.75);
   buildPolesAndWires(ctx);
+  placeClutter(ctx);
+  game.shrines = ctx.shrines;
+  // a few strings of prayer flags across lanes and rooftops
+  const fr = makeRng(9);
+  for (const h of ctx.houses) {
+    if (!fr.chance(0.06) || h.isHome) continue;
+    const o = ctx.houses[fr.int(0, ctx.houses.length - 1)];
+    const d = Math.hypot(o.cx - h.cx, o.cz - h.cz);
+    if (d < 8 || d > 22) continue;
+    prayerFlags(ctx.inst, ctx.strings, new THREE.Vector3(h.cx, h.H + 1.5, h.cz), new THREE.Vector3(o.cx, o.H + 1.2, o.cz), 1.0);
+  }
+  const strings = ctx.strings.build();
+  strings.name = 'strings';
+  scene.add(strings);
   game.inst = ctx.inst.finalize(scene);
   game.chunks = ctx.chunks.finalize(scene, { w: world });
   game.anchors = ctx.anchors;
@@ -64,6 +94,7 @@ export async function buildWorld(game, progress) {
   game.sky = createSky();
   scene.add(game.sky.mesh);
   game.terrain = createTerrain(scene);
+  buildSprawl(scene, world, makeRng(55), CITY);
   // invisible boundary so you can't walk out of the city through gaps
   const c = ctx.collision;
   c.add(CITY.x0 - 5, CITY.z0 - 5, CITY.x1 + 5, CITY.z0, 50, -5, 'bound');

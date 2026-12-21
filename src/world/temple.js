@@ -124,11 +124,6 @@ export function buildTemple(ctx, cx, cz, opts = {}) {
         const lx = Math.cos(a) * u - Math.sin(a) * hw, lz = Math.sin(a) * u + Math.cos(a) * hw;
         bells.push([lx, eave - 0.18, lz]);
       }
-      // corner upturn ornament
-      const cxr = Math.cos(a) * hw - Math.sin(a) * hw, czr = Math.sin(a) * hw + Math.cos(a) * hw;
-      b.push(new THREE.Matrix4().makeTranslation(cxr, eave, czr).multiply(new THREE.Matrix4().makeRotationY(-a - Math.PI / 4)).multiply(new THREE.Matrix4().makeRotationX(-0.7)));
-      b.box(0, 0, 0, 0.14, 0.6, 0.06, { layer: L.gold, color: '#e0b060' });
-      b.pop();
     }
     y = eave + t.roofH * (i < tiers.length - 1 ? 0.55 : 1);
     if (i < tiers.length - 1) y = eave + t.roofH - 0.1;
@@ -136,8 +131,6 @@ export function buildTemple(ctx, cx, cz, opts = {}) {
   // golden pinnacle (gajur)
   const gy = y - 0.05;
   b.lathe(0, gy, 0, [[0.6, 0], [0.75, 0.15], [0.55, 0.35], [0.3, 0.5], [0.45, 0.75], [0.25, 1.0], [0.12, 1.4], [0.22, 1.6], [0.05, 2.1], [0, 2.2]], 12, L.gold, '#ffe0a0');
-  // pataka: golden ribbon hanging from the top tier to the first roof
-  b.quad([-0.25, 3.0, tiers[0].body / 2 + 1.25], [0.5, 0, 0], [0, gy - 3.3, -1.0], L.gold, '#f0c868');
   b.pop();
 
   const mesh = new THREE.Mesh(b.build(), ctx.mat.world);
