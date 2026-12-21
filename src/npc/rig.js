@@ -36,19 +36,29 @@ export function makePartGeometries() {
   G.pelvis = bevelBox(0.34, 0.2, 0.2, false);
   G.torso = (() => { const g = bevelBox(0.38, 0.5, 0.22, true); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = 0.82 + 0.18 * Math.min(1, y / 0.38); p.setX(i, p.getX(i) * k); } g.computeVertexNormals(); return g; })();
   G.neck = taper(0.1, 0.11, 0.1, 0.11, 0.1, true);
-  G.head = (() => { const g = new THREE.IcosahedronGeometry(0.135, 1); g.scale(0.92, 1.12, 1.0); g.translate(0, 0.14, 0.01); return g; })();
+  G.head = (() => {
+    const g = new THREE.SphereGeometry(0.135, 14, 10); g.scale(0.9, 1.1, 1.0);
+    // a slightly narrower jaw and chin
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 0) { const k = 1 + y * 1.6; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * (1 + y * 0.8)); } }
+    g.computeVertexNormals(); g.translate(0, 0.14, 0.01);
+    const earL = new THREE.SphereGeometry(0.03, 6, 5); earL.scale(0.5, 1, 0.8); earL.translate(-0.122, 0.14, 0.0);
+    const earR = earL.clone(); earR.translate(0.244, 0, 0);
+    return mergeSimple([g, earL, earR]);
+  })();
   G.nose = (() => { const g = new THREE.ConeGeometry(0.025, 0.06, 4); g.rotateX(Math.PI / 2); g.translate(0, 0.12, 0.135); return g; })();
   G.eyes = (() => { const a = new THREE.BoxGeometry(0.04, 0.022, 0.01); a.translate(-0.048, 0.165, 0.128); const b = a.clone(); b.translate(0.096, 0, 0); return mergeSimple([a, b]); })();
   G.brows = (() => { const a = new THREE.BoxGeometry(0.055, 0.012, 0.012); a.translate(-0.05, 0.2, 0.126); const b = a.clone(); b.translate(0.1, 0, 0); return mergeSimple([a, b]); })();
   G.mouth = (() => { const a = new THREE.BoxGeometry(0.06, 0.012, 0.01); a.translate(0, 0.075, 0.122); return a; })();
   G.tika = (() => { const a = new THREE.BoxGeometry(0.04, 0.05, 0.01); a.translate(0, 0.215, 0.124); return a; })();
-  G.hairShort = (() => { const g = new THREE.SphereGeometry(0.145, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55); g.scale(0.98, 1.0, 1.06); g.translate(0, 0.17, -0.005); return g; })();
+  // hair caps are tilted back so they cover the back of the head and leave the forehead free
+  G.hairShort = (() => { const g = new THREE.SphereGeometry(0.146, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.56); g.scale(0.96, 1.0, 1.08); g.rotateX(-0.26); g.translate(0, 0.168, -0.008); return g; })();
   G.hairLong = (() => {
-    const a = new THREE.SphereGeometry(0.148, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.6); a.scale(0.98, 1.05, 1.08); a.translate(0, 0.165, -0.01);
+    const a = new THREE.SphereGeometry(0.149, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6); a.scale(0.98, 1.05, 1.08); a.rotateX(-0.5); a.translate(0, 0.16, -0.012);
     const braid = taper(0.06, 0.04, 0.05, 0.035, 0.42); braid.translate(0, 0.12, -0.12);
     return mergeSimple([a, braid]);
   })();
-  G.hairBun = (() => { const a = new THREE.SphereGeometry(0.147, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.58); a.translate(0, 0.165, -0.005); const b = new THREE.SphereGeometry(0.07, 6, 5); b.translate(0, 0.2, -0.14); return mergeSimple([a, b]); })();
+  G.hairBun = (() => { const a = new THREE.SphereGeometry(0.148, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58); a.scale(0.96, 1, 1.06); a.rotateX(-0.45); a.translate(0, 0.16, -0.01); const b = new THREE.SphereGeometry(0.07, 6, 5); b.translate(0, 0.2, -0.14); return mergeSimple([a, b]); })();
   G.topi = (() => {
     // dhaka topi: a soft cap, higher on one side, with a slight dent
     const g = new THREE.CylinderGeometry(0.13, 0.148, 0.12, 10, 1);
@@ -218,6 +228,12 @@ export function computePose(pose, st, time) {
     r[JI.hipL][0] = -1.5; r[JI.hipR][0] = -1.5; r[JI.knL][0] = 1.5; r[JI.knR][0] = 1.5;
     r[JI.shL][0] = -0.3; r[JI.shR][0] = -0.3; r[JI.elL][0] = -0.7; r[JI.elR][0] = -0.7;
     r[JI.spine][0] = breathe - 0.05; r[JI.head][1] = S(t * 0.4) * 0.3;
+  } else if (act === 'ride' || act === 'ride2') { // on a motorbike: knees up, hands on the bars (or on the rider)
+    pose.lift = -0.45;
+    r[JI.hipL][0] = -1.35; r[JI.hipR][0] = -1.35; r[JI.hipL][2] = 0.18; r[JI.hipR][2] = -0.18; r[JI.knL][0] = 1.7; r[JI.knR][0] = 1.7;
+    r[JI.spine][0] = act === 'ride' ? 0.22 : 0.08;
+    r[JI.shL][0] = -1.1; r[JI.shR][0] = -1.1; r[JI.elL][0] = -0.35; r[JI.elR][0] = -0.35; r[JI.shL][2] = 0.2; r[JI.shR][2] = -0.2;
+    if (act === 'ride2') { r[JI.shL][0] = -0.6; r[JI.shR][0] = -0.6; r[JI.elL][0] = -1.0; r[JI.elR][0] = -1.0; r[JI.head][1] = 0.4; }
   } else if (act === 'squat') { // shopkeepers sitting on their heels behind goods
     pose.lift = -0.5; r[JI.hipL][0] = -1.9; r[JI.hipR][0] = -1.9; r[JI.knL][0] = 2.5; r[JI.knR][0] = 2.5; r[JI.anL][0] = -0.5; r[JI.anR][0] = -0.5;
     r[JI.spine][0] = 0.4; r[JI.head][0] = -0.3; r[JI.shL][0] = -0.6; r[JI.shR][0] = -0.6 + S(t * 1.5) * 0.2; r[JI.elL][0] = -0.5; r[JI.elR][0] = -0.6;

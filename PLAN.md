@@ -68,10 +68,10 @@ tests/                Playwright specs + screenshots
 - [x] Night: window glow, diyos (instanced), string lights, glow decals
 - [x] Marigold garlands, kites in sky, ping swing, rangoli
 ### Phase 4 — Life
-- [ ] Instanced crowd renderer, NPC walkers with outfits (daura-suruwal + dhaka topi, kurta, saree, jackets)
-- [ ] Dogs sleeping, cows resting, pigeons flying off
-- [ ] Microbus, tempos, motorbikes on loop with honks
-- [ ] Ambient audio: horns, chatter, birds, bells, footsteps, wind, music
+- [x] Instanced crowd renderer, NPC walkers with outfits (daura-suruwal + dhaka topi, kurta, saree, jackets)
+- [x] Dogs sleeping, cows resting, pigeons flying off
+- [x] Microbus, tempos, motorbikes on loop with honks
+- [x] Ambient audio: horns, chatter, birds, bells, footsteps, wind, music
 ### Phase 5 — Missions 1–4
 - [ ] Mission runner, objective marker, dialogue, clock, wallet, khusi, moments, save
 - [ ] M1 morning: bells, chiya with Aama on roof, kitchen help mini-game
