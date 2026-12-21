@@ -30,6 +30,7 @@ import { TouchControls, PauseMenu, showTitle } from './ui/menus.js';
 const params = new URLSearchParams(location.search);
 const settings = Object.assign({ quality: detectDefaultQuality(), volume: 0.8, muted: false, lang: 'en', sens: 1 }, loadSettings() || {});
 if (params.get('quality') && QUALITY[params.get('quality')]) settings.quality = params.get('quality');
+if (params.get('lang') === 'ne' || params.get('lang') === 'en') settings.lang = params.get('lang');
 
 const game = {
   params, settings, systems: [], paused: false, time: 0,
@@ -91,7 +92,13 @@ async function boot() {
   if (params.get('new') === '1') game.state.reset();
   else game.state.load();
   // dev/test shortcut: ?jump=3.1 starts at mission 3, step 1
-  if (params.get('jump')) { const [m, st] = params.get('jump').split('.').map(Number); Object.assign(game.state.s, { mission: m, step: st || 0, player: null }); }
+  if (params.get('jump')) {
+    const [m, st] = params.get('jump').split('.').map(Number);
+    Object.assign(game.state.s, { mission: m, step: st || 0, player: null });
+    // the clock as it would be at that point of the day
+    let h = 6; game.missions.missions.forEach((ms, i) => ms.steps.forEach((x, j) => { if ((i < m || (i === m && j < (st || 0))) && x.hourAfter) h = x.hourAfter; }));
+    game.state.s.hour = h;
+  }
   game.player.teleport(POI.playerStart.x, POI.playerStart.z, Math.PI);
   if (params.get('hour')) game.state.setHour(Number(params.get('hour')));
   game.hud.refresh();

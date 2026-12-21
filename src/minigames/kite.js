@@ -8,8 +8,8 @@ import { t, num } from '../core/i18n.js';
 
 function kiteGeo() {
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 0, -0.8, 0, 0, 0, -1.1, 0, 0.8, 0, 0, 0, -1.1, 0, 0, -1.8, 0], 3));
-  g.setIndex([0, 1, 2, 0, 2, 3, 2, 4, 5]);
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 0, -0.8, 0, 0, 0, -1.1, 0, 0.8, 0, 0, -0.15, -1.1, 0.01, 0.15, -1.1, 0.01, 0, -1.75, 0.01], 3));
+  g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6]);
   g.computeVertexNormals();
   return g;
 }
@@ -48,7 +48,7 @@ export class KiteGame extends MiniGame {
       for (let i = 0; i < 5; i++) {
         const side = i % 2 ? 1 : -1;
         const a = new THREE.Vector3(this.origin.x + this.right.x * side * (18 + i * 4) - f.x * 30, this.roof.y + 2 + i, this.origin.z + this.right.z * side * (18 + i * 4) - f.z * 30);
-        this.rivals.push({ mesh: mk(cols[i], 1.3), anchor: a, ph: i * 1.7, cu: side * (6 + i * 3), cv: 24 + (i % 3) * 7, alive: i < 3, cut: 0, fall: null, saw: 0 });
+        this.rivals.push({ mesh: mk(cols[i], 1.3), anchor: a, ph: i * 1.7, cu: side * (6 + i * 3), cv: 24 + (i % 3) * 7, u: side * (6 + i * 3), v: 24 + (i % 3) * 7, alive: i < 3, cut: 0, fall: null, saw: 0 });
       }
       this.reserve = this.rivals.slice(3);
       const lg = new THREE.BufferGeometry();
@@ -76,6 +76,7 @@ export class KiteGame extends MiniGame {
     me.vu += (steer * 14 + wind - me.vu * 1.5) * dt;
     me.vv += ((pull ? 9 : -5) - me.vv * 1.2) * dt;
     me.u = Math.max(-30, Math.min(30, me.u + me.vu * dt));
+    if (!Number.isFinite(me.u + me.v + me.vu + me.vv)) { me.u = 0; me.v = 26; me.vu = me.vv = 0; }
     me.v = Math.max(10, Math.min(52, me.v + me.vv * dt));
     // rivals swoop around
     for (const k of this.rivals) {

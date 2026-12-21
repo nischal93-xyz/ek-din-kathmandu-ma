@@ -355,9 +355,9 @@ function laundryLine(b, x0, x1, y, z, rng) {
 
 // ---------- city generation ----------
 export function defineHouseInstances(inst, worldMat, glassMat) {
-  inst.define('winNewari', geoNewariWindow(), worldMat);
-  inst.define('winWide', geoWideWindow(), worldMat);
-  inst.define('winModern', geoModernWindow(), worldMat);
+  inst.define('winNewari', geoNewariWindow(), worldMat, { castShadow: false });
+  inst.define('winWide', geoWideWindow(), worldMat, { castShadow: false });
+  inst.define('winModern', geoModernWindow(), worldMat, { castShadow: false });
   inst.define('glass', new THREE.PlaneGeometry(1, 1), glassMat, { castShadow: false });
   inst.define('tank', geoTank(), worldMat);
   inst.define('dish', geoDish(), worldMat);

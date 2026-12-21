@@ -64,7 +64,7 @@ export class CardsGame extends MiniGame {
     this.setInfo(`${t('cd_tricks')} ${num(this.won)}/${num(this.trick)}`);
     this.draw();
   }
-  card(c, x, y, w, h, card, face = true) {
+  drawCard(c, x, y, w, h, card, face = true) {
     c.save();
     c.shadowColor = 'rgba(0,0,0,0.4)'; c.shadowBlur = 8; c.shadowOffsetY = 3;
     c.fillStyle = face ? '#fbf7ee' : '#a5262e'; roundRect(c, x, y, w, h, 8); c.fill();
@@ -83,12 +83,12 @@ export class CardsGame extends MiniGame {
     if (this.table) {
       const y = H * 0.3;
       [['buwa', W / 2 - cw * 1.7], ['didi', W / 2 + cw * 0.7]].forEach(([k, x]) => {
-        this.card(c, x, y, cw, chh, this.table[k]);
+        this.drawCard(c, x, y, cw, chh, this.table[k]);
         c.fillStyle = '#fff4e0'; c.font = `700 14px ${font()}`; c.textAlign = 'center'; c.fillText(t('name_' + k), x + cw / 2, y - 10);
       });
-      if (this.table.me) this.card(c, W / 2 - cw / 2, y + chh * 0.55, cw, chh, this.table.me);
+      if (this.table.me) this.drawCard(c, W / 2 - cw / 2, y + chh * 0.55, cw, chh, this.table.me);
     }
-    for (const r of this.cardRects()) this.card(c, r.x, r.y, r.w, r.h, this.hand[r.i]);
+    for (const r of this.cardRects()) this.drawCard(c, r.x, r.y, r.w, r.h, this.hand[r.i]);
     c.fillStyle = '#ffe2a6'; c.font = `800 20px ${font()}`; c.textAlign = 'center'; c.shadowColor = '#000'; c.shadowBlur = 6;
     c.fillText(this.msg, W / 2, H * 0.22); c.shadowBlur = 0;
   }

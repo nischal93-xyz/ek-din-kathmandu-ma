@@ -26,7 +26,7 @@ export class TouchControls {
       this.knob.style.transform = `translate(${dx}px, ${dy}px)`;
       inp.joy.x = dx / R; inp.joy.y = -dy / R; inp.joy.active = true;
     };
-    this.joy.addEventListener('pointerdown', (e) => { id = e.pointerId; const r = this.joy.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; this.joy.setPointerCapture(id); move(e.clientX, e.clientY); e.preventDefault(); });
+    this.joy.addEventListener('pointerdown', (e) => { id = e.pointerId; const r = this.joy.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; try { this.joy.setPointerCapture(id); } catch { /* some browsers refuse capture for an already-released pointer */ } move(e.clientX, e.clientY); e.preventDefault(); });
     this.joy.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e.clientX, e.clientY); });
     const end = (e) => { if (e.pointerId !== id) return; id = null; inp.joy.x = inp.joy.y = 0; inp.joy.active = false; this.knob.style.transform = ''; };
     this.joy.addEventListener('pointerup', end); this.joy.addEventListener('pointercancel', end);
@@ -65,18 +65,23 @@ export function settingsPanel(game, onClose) {
     row.appendChild(r);
     return row;
   };
-  p.appendChild(el('h2', '', t('settings')));
-  p.appendChild(seg('set_quality', [['low', t('q_low')], ['medium', t('q_medium')], ['high', t('q_high')]], s.quality, (v) => {
-    s.quality = v; game.quality = QUALITY[v]; game.engine.applyQuality(game.quality); game.day.setShadowQuality(game.quality); game.saveSettings();
-  }));
-  p.appendChild(el('p', 'small', t('set_quality_note')));
-  p.appendChild(slider('set_volume', s.volume ?? 0.8, (v) => { game.audio.ensure(); game.audio.setVolume(v); game.saveSettings(); }));
-  p.appendChild(seg('set_sound', [[false, t('on')], [true, t('off')]], !!s.muted, (v) => { game.audio.ensure(); game.audio.setMuted(v); game.hud.refresh(); game.saveSettings(); }));
-  p.appendChild(seg('set_lang', [['en', 'English'], ['ne', 'नेपाली']], getLang(), (v) => { s.lang = v; setLang(v); game.saveSettings(); }));
-  p.appendChild(slider('set_sens', (s.sens ?? 1) / 2, (v) => { s.sens = Math.max(0.2, v * 2); game.cam.sens = s.sens; game.saveSettings(); }));
-  const close = el('button', 'btn', t('back'));
-  close.onclick = () => { ov.remove(); onClose?.(); };
-  p.appendChild(el('div', 'menu-row')).appendChild(close);
+  // (re)builds the panel; called again when the language changes so every label switches at once
+  const build = () => {
+    p.innerHTML = '';
+    p.appendChild(el('h2', '', t('settings')));
+    p.appendChild(seg('set_quality', [['low', t('q_low')], ['medium', t('q_medium')], ['high', t('q_high')]], s.quality, (v) => {
+      s.quality = v; game.quality = QUALITY[v]; game.engine.applyQuality(game.quality); game.day.setShadowQuality(game.quality); game.saveSettings();
+    }));
+    p.appendChild(el('p', 'small', t('set_quality_note')));
+    p.appendChild(slider('set_volume', s.volume ?? 0.8, (v) => { game.audio.ensure(); game.audio.setVolume(v); game.saveSettings(); }));
+    p.appendChild(seg('set_sound', [[false, t('on')], [true, t('off')]], !!s.muted, (v) => { game.audio.ensure(); game.audio.setMuted(v); game.hud.refresh(); game.saveSettings(); }));
+    p.appendChild(seg('set_lang', [['en', 'English'], ['ne', 'नेपाली']], getLang(), (v) => { s.lang = v; setLang(v); game.saveSettings(); build(); }));
+    p.appendChild(slider('set_sens', (s.sens ?? 1) / 2, (v) => { s.sens = Math.max(0.2, v * 2); game.cam.sens = s.sens; game.saveSettings(); }));
+    const close = el('button', 'btn', t('back'));
+    close.onclick = () => { game.audio?.play('click'); ov.remove(); onClose?.(); };
+    p.appendChild(el('div', 'menu-row')).appendChild(close);
+  };
+  build();
   ov.appendChild(p);
   document.getElementById('ui').appendChild(ov);
   return ov;
@@ -99,7 +104,7 @@ export class PauseMenu {
     const col = el('div', 'menu-col');
     const b = (k, cls, fn) => { const x = el('button', 'btn' + (cls ? ' ' + cls : ''), t(k)); x.onclick = () => { g.audio?.play('click'); fn(); }; col.appendChild(x); return x; };
     b('resume', '', () => this.close());
-    b('settings', 'secondary', () => { this.sub = settingsPanel(g, () => (this.sub = null)); });
+    b('settings', 'secondary', () => { this.ov.style.display = 'none'; this.sub = settingsPanel(g, () => { this.sub = null; this.ov.remove(); this.show(); }); });
     b('restart_day', 'red', () => { if (this.confirmT) { g.state.reset(); location.href = location.pathname; } else { this.confirmT = true; col.lastChild.textContent = t('restart_confirm'); } });
     p.appendChild(col);
     this.ov.appendChild(p);
@@ -134,9 +139,19 @@ export function showTitle(game) {
     };
     if (hasSave) { const c = el('button', 'btn', t('continue_day')); c.onclick = () => go(false); menu.appendChild(c); }
     const n = el('button', 'btn' + (hasSave ? ' secondary' : ''), t(hasSave ? 'new_day' : 'start_day')); n.onclick = () => go(true); menu.appendChild(n);
-    const st = el('button', 'btn secondary', t('settings')); st.onclick = () => settingsPanel(g); menu.appendChild(st);
+    const st = el('button', 'btn secondary', t('settings'));
+    const foot = el('div', 'title-foot', t('title_foot'));
+    st.onclick = () => {
+      menu.style.visibility = 'hidden';
+      settingsPanel(g, () => {
+        menu.style.visibility = '';
+        ov.querySelector('.tag').textContent = t('title_tag'); foot.textContent = t('title_foot'); st.textContent = t('settings');
+        n.textContent = t(hasSave ? 'new_day' : 'start_day'); if (hasSave) menu.firstChild.textContent = t('continue_day');
+      });
+    };
+    menu.appendChild(st);
     ov.appendChild(menu);
-    ov.appendChild(el('div', 'title-foot', t('title_foot')));
+    ov.appendChild(foot);
     document.getElementById('ui').appendChild(ov);
     // the fly-over: a slow orbit over the square at golden hour
     const T = POI.temple, pos = new THREE.Vector3(), look = new THREE.Vector3();

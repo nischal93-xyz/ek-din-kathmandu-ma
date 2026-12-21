@@ -79,12 +79,12 @@ tests/                Playwright specs + screenshots
 - [x] M3 Asan bargaining x3 on budget
 - [x] M4 dal bhat + momo folding
 ### Phase 6 — Missions 5–7 + summary
-- [ ] M5 kite fight, ping swing, tika/jamara/dakshina blessing
-- [ ] M6 diyos vs wind, rangoli, feed crow/dog/cow, Bhai Tika, Deusi-Bhailo rhythm
-- [ ] M7 cards, load-shedding candles, sleep, end-of-day summary
+- [x] M5 kite fight, ping swing, tika/jamara/dakshina blessing
+- [x] M6 diyos vs wind, rangoli, feed crow/dog/cow, Bhai Tika, Deusi-Bhailo rhythm
+- [x] M7 cards, load-shedding candles, sleep, end-of-day summary
 ### Phase 7 — UI
-- [ ] Title screen with fly-over, HUD, minimap, pause menu, settings (quality, volume, mute, language), phone controls
+- [x] Title screen with fly-over, HUD, minimap, pause menu, settings (quality, volume, mute, language), phone controls
 ### Phase 8 — Performance + bugs
-- [ ] Draw-call/triangle budget check, fps log, Low/Medium/High verified
+- [x] Draw-call/triangle budget check, fps log, Low/Medium/High verified
 - [ ] 3 full playthroughs with reload mid-way, fix all issues
 - [ ] CHANGELOG.md, Known issues, final screenshots, deploy

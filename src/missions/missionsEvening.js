@@ -75,12 +75,12 @@ const M5 = {
         await r.scene(async () => {
           await inside(g, r, 16.5);
           g.interior.setProps('tika');
-          g.family.place('hajurba', R(0.6, 1.55, -0.18), Math.PI, 'sit');
-          g.family.place('hajurama', R(1.45, 1.55, -0.18), Math.PI, 'sit');
-          g.family.place('aama', R(-0.6, 1.9), 2.6, 'auto');
-          g.family.place('buwa', R(2.6, 0.3), -2.2, 'auto');
-          r.posePlayer(R(1.0, 0.45), 0, 'kneel');
-          r.shot(R(-1.4, -1.2, 1.5), R(1.0, 1.1, 0.6), 50);
+          g.family.place('hajurba', R(0.7, 0.05, -0.18), Math.PI, 'sit');
+          g.family.place('hajurama', R(1.4, 0.05, -0.18), Math.PI, 'sit');
+          g.family.place('aama', R(-0.2, 0.3), Math.PI - 0.6, 'auto');
+          g.family.place('buwa', R(2.4, 0.2), Math.PI + 0.6, 'auto');
+          r.posePlayer(R(1.0, -0.75), 0, 'kneel');
+          r.shot(R(-1.5, -2.2, 1.5), R(1.0, -0.2, 0.55), 50);
         });
         await say(g, 'hajurba', 'm5_tika_1');
         g.family.get('hajurba').state.action = 'bless';
@@ -91,7 +91,7 @@ const M5 = {
         g.family.get('hajurama').state.action = 'bless';
         await say(g, 'hajurama', 'm5_tika_3');
         g.family.get('hajurama').state.action = 'sit'; g.family.get('hajurba').state.action = 'sit';
-        r.posePlayer(R(1.0, 0.45), 0, 'bow');
+        r.posePlayer(R(1.0, -0.75), 0, 'bow');
         const c = await say(g, 'hajurama', 'm5_tika_4', { choices: ['m5_tika_c1', 'm5_tika_c2'] });
         await say(g, 'hajurba', c === 0 ? 'm5_tika_5a' : 'm5_tika_5b');
         g.state.addRupees(1001, 'dakshina');
@@ -141,7 +141,7 @@ const M6 = {
       async run(g, r) {
         g.player.scripted = true; g.player.char.state.action = 'feed'; g.player.yaw = -Math.PI / 2 + 0.3;
         const crow = g.animals.callCrow(52.2, 0.4);
-        r.shot(V(48.5, 2.2, 3.2), V(52.2, 0.6, 0.2), 55);
+        r.shot(V(48.2, 1.9, 2.3), V(52.2, 0.4, 0.4), 55);
         await g.wait(2.5);
         g.audio?.play('crow');
         await say(g, null, 'm6_crow_1');
@@ -155,7 +155,7 @@ const M6 = {
         const d = nearestDog(g), i = g.animals.dogs.indexOf(d);
         g.player.scripted = true; g.player.char.state.action = 'feed';
         g.player.yaw = Math.atan2(d.x - g.player.pos.x, d.z - g.player.pos.z);
-        r.shot(V(d.x + Math.sin(d.yaw) * 2.6 + 1.4, 1.8, d.z + Math.cos(d.yaw) * 2.6), V(d.x, 0.3, d.z), 55);
+        behindShot(g, r, d.x, d.z, 0.3);
         await g.wait(0.6);
         g.animals.honour('dog', i);
         g.audio?.play('dog');
@@ -169,7 +169,7 @@ const M6 = {
         const c = g.animals.cows[2];
         g.player.scripted = true; g.player.char.state.action = 'feed';
         g.player.yaw = Math.atan2(c.x - g.player.pos.x, c.z - g.player.pos.z);
-        r.shot(V(c.x + Math.sin(c.yaw) * 3.4 + 1.8, 2.0, c.z + Math.cos(c.yaw) * 3.4 + 1.5), V(c.x, 0.6, c.z), 55);
+        behindShot(g, r, c.x, c.z, 0.6);
         await g.wait(0.6);
         g.animals.honour('cow', 2);
         g.audio?.play('cow');
@@ -211,6 +211,14 @@ const M6 = {
       async run(g, r) { await deusiAt(g, r, 1); r.moment('deusi'); } },
   ],
 };
+// camera over the player's shoulder looking at an animal, kept inside the lane
+function behindShot(g, r, ax, az, ay) {
+  const p = g.player.pos, dx = ax - p.x, dz = az - p.z, d = Math.hypot(dx, dz) || 1;
+  const fx = dx / d, fz = dz / d;
+  let sx = fz, sz = -fx;
+  if (Math.abs(p.z + sz) > Math.abs(p.z - sz)) { sx = -sx; sz = -sz; } // lean towards the middle of the lane
+  r.shot(V(p.x - fx * 2.0 + sx * 1.2, 1.7, Math.max(-2.4, Math.min(2.4, p.z - fz * 2.0 + sz * 1.2))), V(ax, ay, az), 55);
+}
 function nearestDog(g) { return g.animals.dogs.slice().sort((a, b) => Math.hypot(a.x - 46, a.z) - Math.hypot(b.x - 46, b.z))[0]; }
 async function deusiAt(g, r, i) {
   const d = neighbourDoors(g)[i];
@@ -221,7 +229,7 @@ async function deusiAt(g, r, i) {
   g.family.place('kid3', V(f.x - fx * 0.6 + sx * 1.8, 0, f.z - fz * 0.6 + sz * 1.8), yawIn, 'dance');
   g.family.place('neighbour', V(d.x + fx * 0.5, 0, d.z + fz * 0.5), Math.atan2(fx, fz), 'auto');
   r.posePlayer(V(f.x, 0, f.z), yawIn, 'dance');
-  r.shot(V(f.x + fx * 4 + sx * 2, 2.2, f.z + fz * 4 + sz * 2), V(d.x, 1.2, d.z), 55);
+  r.shot(V(f.x + fx * 2.0 + sx * 1.4, 1.65, f.z + fz * 2.0 + sz * 1.4), V(d.x - sx * 0.3, 1.0, d.z - sz * 0.3), 62);
   g.hud.letterbox(true);
   await say(g, 'neighbour', i === 0 ? 'm6_deusi_1' : 'm6_deusi_b1');
   g.hud.letterbox(false);

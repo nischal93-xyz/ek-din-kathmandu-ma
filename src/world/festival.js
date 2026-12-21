@@ -44,15 +44,15 @@ function poolMaterial(uniforms) {
   return m;
 }
 
-function geoMarigold() { const g = new THREE.IcosahedronGeometry(0.06, 0); return g; }
+function geoMarigold() { return new THREE.OctahedronGeometry(0.068, 0); } // 8 triangles: there are ~14k of these
 function geoLeaf() { const g = new THREE.PlaneGeometry(0.06, 0.14); g.translate(0, -0.07, 0); return g; }
 function geoDiyo() {
   const b = new MeshBuilder();
-  b.lathe(0, 0, 0, [[0.0, 0.0], [0.05, 0.0], [0.075, 0.03], [0.07, 0.045], [0.05, 0.035], [0, 0.035]], 10, L.brickPave, '#c2703f');
+  b.lathe(0, 0, 0, [[0.055, 0.0], [0.075, 0.04], [0.048, 0.034], [0, 0.034]], 6, L.brickPave, '#c2703f');
   return b.build();
 }
-function geoFlame() { const g = new THREE.ConeGeometry(0.018, 0.07, 6); g.translate(0, 0.07, 0); return g; }
-function geoBulb() { const g = new THREE.OctahedronGeometry(0.05, 0); return g; }
+function geoFlame() { const g = new THREE.ConeGeometry(0.018, 0.07, 5, 1, true); g.translate(0, 0.07, 0); return g; }
+function geoBulb() { return new THREE.TetrahedronGeometry(0.06, 0); } // tiny and glowing: 4 triangles is plenty
 function geoKite() {
   const g = new THREE.BufferGeometry();
   // diamond changa with a little tail tab

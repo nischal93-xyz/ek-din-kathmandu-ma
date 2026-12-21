@@ -68,7 +68,11 @@ export class Crowd {
     const jw = this.jw;
     for (const c of this.chars) {
       const far = !c.alwaysDraw && c.pos.distanceToSquared(this.camPos) > this.cullDist * this.cullDist;
-      if (!c.visible || far) {
+      // a body right in front of the lens (camera squeezed by a wall, or a passer-by walking through a
+      // cut-scene shot) fills the screen with one flat colour, so it is hidden, as most games do
+      const dx = c.pos.x - this.camPos.x, dz = c.pos.z - this.camPos.z, dy = this.camPos.y - c.pos.y;
+      const inLens = dx * dx + dz * dz < 1.05 * 1.05 && dy > -0.3 && dy < 2.1 * (c.scale || 1);
+      if (!c.visible || far || inLens) {
         if (!c._hidden) { for (const s of c.slots) this.meshes[s.key].setMatrixAt(s.idx, ZERO); c._hidden = true; }
         continue;
       }
