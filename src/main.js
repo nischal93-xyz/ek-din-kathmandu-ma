@@ -14,6 +14,7 @@ import { Crowd } from './npc/crowd.js';
 import { Player } from './player/player.js';
 import { FollowCamera } from './camera/followCamera.js';
 import { POI } from './world/layout.js';
+import { Festival } from './world/festival.js';
 
 const params = new URLSearchParams(location.search);
 const settings = Object.assign({ quality: detectDefaultQuality(), volume: 0.8, muted: false, lang: 'en', sens: 1 }, loadSettings() || {});
@@ -48,6 +49,10 @@ async function boot() {
   game.crowd = new Crowd(game.scene, 140);
   game.player = new Player(game);
   game.cam = new FollowCamera(game);
+  setLoad('Hanging marigolds and lighting diyos…', 0.94);
+  await new Promise((r) => setTimeout(r, 0));
+  game.festival = new Festival(game);
+  game.systems.push(game.festival);
   game.player.teleport(POI.playerStart.x, POI.playerStart.z, Math.PI);
   game.state.setHour(Number(params.get('hour') || 8));
   // compile shaders before the first frame to avoid a hitch

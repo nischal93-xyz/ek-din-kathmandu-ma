@@ -64,9 +64,9 @@ tests/                Playwright specs + screenshots
 - [x] Bloom, SSAO (High), tone mapping
 - [x] Player character model + idle/walk/run animation (refined further in Phase 4)
 ### Phase 3 — Day/night + festivals
-- [ ] Day cycle 6 AM–11 PM driving sun/sky/fog/exposure
-- [ ] Night: window glow, diyos (instanced), string lights, glow decals
-- [ ] Marigold garlands, kites in sky, ping swing, rangoli
+- [x] Day cycle 6 AM–11 PM driving sun/sky/fog/exposure
+- [x] Night: window glow, diyos (instanced), string lights, glow decals
+- [x] Marigold garlands, kites in sky, ping swing, rangoli
 ### Phase 4 — Life
 - [ ] Instanced crowd renderer, NPC walkers with outfits (daura-suruwal + dhaka topi, kurta, saree, jackets)
 - [ ] Dogs sleeping, cows resting, pigeons flying off

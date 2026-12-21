@@ -19,6 +19,7 @@ void main() {
   vec3 c = vCol * ( uAmb * 1.35 + uSunCol * uSunI * ndl * 0.42 );
   float snow = smoothstep( 0.8, 0.95, vCol.b );
   c += vec3( 1.0, 0.55, 0.45 ) * snow * uSnowGlow * ndl * 0.6; // alpenglow
+  c *= 1.0 - uNight * 0.45;
   float dist = length( vW.xz - cameraPosition.xz );
   float hz = clamp( ( dist - uHazeNear ) / ( uHazeFar - uHazeNear ), 0.0, 1.0 );
   float low = 1.0 - smoothstep( 0.0, 520.0, vW.y );
@@ -69,7 +70,7 @@ export function createTerrain(scene) {
   const hills = ringMesh({
     a0: 0, a1: Math.PI * 2, r0: 340, r1: 950, segA: 300, segR: 22, height: 250, seed: 3, sharp: 1.3,
     colorFn: (h, t, a) => {
-      const terr = h < 0.45 && (Math.floor(h * 40) % 2 === 0);
+      const terr = h < 0.4 && fbm(a * 60, t * 20, 2, 7) > 0.55;
       const village = h < 0.3 && fbm(a * 40, t * 8, 2, 9) > 0.62;
       if (village) return tmp.setRGB(0.78 + rng() * 0.15, 0.66, 0.56);
       if (terr) return tmp.setRGB(0.46 + rng() * 0.1, 0.54 + rng() * 0.08, 0.26);

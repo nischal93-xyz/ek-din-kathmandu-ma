@@ -13,3 +13,5 @@ Decisions made while building, with reasons. Newest at the bottom.
 9. **Sky-based environment lighting.** The sky dome is re-rendered into a small PMREM environment map whenever the clock moves 0.2 h. It gives soft, sky-coloured fill light in shaded lanes and natural reflections on gold, water and glass, which a hemisphere light alone could not.
 10. **Dynamic bloom threshold.** In daylight the threshold is high (only the sun disc and real lights bloom, not white walls); at night it drops so diyos, string lights and windows glow.
 11. **Valley sprawl.** Outside the walkable city, ~1,500 instanced low-detail houses fill the Kathmandu valley up to the hills, so the city never ends at a wall of nothing.
+12. **Festival lights are fake lights.** Hundreds of diyos and thousands of bulbs cannot each be a real light. They are instanced emissive meshes whose brightness follows a night uniform (with flicker/twinkle in the shader), plus additive "light pool" decals on the ground and bloom. Zero extra lights, a handful of draw calls.
+13. **Kite strings** are drawn only for their upper 40 %, so from above the sky is not crossed by long white lines.

@@ -101,7 +101,7 @@ export function makeGlassMaterial(uniforms) {
 #endif
   diffuseColor.rgb = vec3(0.045, 0.05, 0.06) + litCol * 0.04;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  totalEmissiveRadiance += litCol * uNight * uPower * 2.2;`);
+  totalEmissiveRadiance += litCol * uNight * uPower * 1.25;`);
   };
   m.customProgramCacheKey = () => 'edk-glass';
   return m;
