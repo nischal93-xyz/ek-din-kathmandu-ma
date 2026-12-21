@@ -2,7 +2,7 @@
 
 ![Title screen](docs/screenshots/01-title-screen.jpg)
 
-**▶ Play it in your browser:** _live link coming soon_ (desktop or phone)
+**▶ Play it in your browser:** https://nischal93-xyz.github.io/ek-din-kathmandu-ma/ (desktop or phone)
 
 A cozy 3D third-person game about one festival day in the old city of Kathmandu, from morning chiya on the rooftop
 to Deusi-Bhailo at night. Dashain and Tihar, kites and diyos, microbuses and momos. No violence, just a
@@ -91,9 +91,9 @@ Collect **moments** ✨, keep your **khusi** (happiness) high, and watch your ru
 
 The `dist` folder is a complete static website. Any of these work:
 
-- **GitHub Pages**: put the contents of `dist` in a repository, then Settings → Pages → deploy from branch.
+- **GitHub Pages**: this repository deploys itself with `.github/workflows/pages.yml` on every push to `main` (Settings → Pages → Source: GitHub Actions).
 - **Netlify Drop**: drag the `dist` folder onto https://app.netlify.com/drop.
-- **Vercel**: import the repository; it reads `vercel.json` (build command `npm run build`, output folder `dist`).
+- **Vercel**: import the repository; build command `npm run build`, output folder `dist`.
 
 ---
 
