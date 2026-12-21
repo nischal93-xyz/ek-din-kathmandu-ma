@@ -34,7 +34,7 @@ export class KitchenGame extends MiniGame {
   layout() {
     // nine bowls in a ring like a real masala dani
     const W = innerWidth, H = innerHeight;
-    const cx = W / 2, cy = H * 0.58, R = Math.min(W * 0.36, H * 0.3);
+    const cx = W / 2, cy = H * 0.52, R = Math.min(W * 0.36, H * 0.27);
     this.R = R; this.cx = cx; this.cy = cy;
     this.slots = SPICES.map((s, i) => {
       const a = -Math.PI / 2 + (i / SPICES.length) * Math.PI * 2;

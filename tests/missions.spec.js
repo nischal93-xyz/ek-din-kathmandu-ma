@@ -41,7 +41,7 @@ test('story: missions play through with autoplay, saving survives a reload', asy
   test.setTimeout(3_600_000);
   ensureDir();
   const problems = guard(page);
-  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.setViewportSize(process.env.PHONE ? { width: 390, height: 844 } : { width: 1280, height: 720 });
   await boot(page, 'quality=low&missions=1&new=1&auto=1' + EXTRA);
   const shots = [];
   // first half

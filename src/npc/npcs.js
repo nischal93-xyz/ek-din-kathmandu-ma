@@ -102,7 +102,9 @@ export class People {
     for (let i = 0; i < chosen.length; i++) {
       const s = chosen[i];
       const fx = Math.sin(s.ry), fz = Math.cos(s.ry);
-      const c = this.person(rng.pick(['daura', 'jacketM', 'kurtaW', 'saree', 'kurtaM']), { props: [] });
+      const pickOutfit = rng.pick(['daura', 'jacketM', 'kurtaW', 'saree', 'kurtaM']);
+      // the three Asan sellers in the story are named Didi, Dai and Saahuji, so they are dressed to match
+      const c = this.person(i < market.length ? ['saree', 'jacketM', 'daura'][i] : pickOutfit, { props: [] });
       const act = rng.pick(['squat', 'chair', 'sell']);
       const inset = act === 'sell' ? -0.55 : -0.75;
       this.place(c, s.x + fx * inset, s.z + fz * inset, s.ry, act, act === 'chair' ? 0.5 : 0);

@@ -56,7 +56,8 @@ button { font-family: var(--font); }
 @keyframes floatUp { to { transform: translateY(-50px); opacity: 0; } }
 
 /* ---------- dialogue ---------- */
-.dialogue { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(760px, 94vw); background: var(--panel-2); border: 2px solid rgba(242, 181, 58, 0.7); border-radius: 20px; padding: 16px 20px 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); animation: toastIn 0.3s; }
+.dialogue { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(760px, 94vw); background: var(--panel-2); border: 2px solid rgba(242, 181, 58, 0.7); border-radius: 20px; padding: 16px 20px 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); animation: dlgIn 0.3s; }
+@keyframes dlgIn { from { opacity: 0; transform: translate(-50%, 14px) scale(0.97); } to { opacity: 1; transform: translateX(-50%); } }
 .dialogue .who { color: var(--gold); font-weight: 800; font-size: 15px; letter-spacing: 0.5px; margin-bottom: 4px; }
 .dialogue .line { font-size: 18px; line-height: 1.45; min-height: 52px; }
 .dialogue .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
